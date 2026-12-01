@@ -1,0 +1,1019 @@
+% Standalone LaTeX source. Compile twice with pdfLaTeX. No external figures or bibliography.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[left=1.03in,right=1.03in,top=.95in,bottom=.92in,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Binary images and combined operators on the middle Johnson scheme},
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},
+ pdfsubject={Modular ranks of subset intersection matrices}}
+\pagestyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B}
+\newcommand{\sub}{\preceq}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\ttdefault}{\rmdefault}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Binary images and combined operators\\[3pt]
+on the middle Johnson scheme\par}
+\vspace{.65em}
+{\normalsize\texttt{admin@cosmosgeek.org}\par}
+{\normalsize\texttt{b321014@iiit-bh.ac.in}\par}
+\vspace{.5em}
+{\small 2 December 2026\par}
+{\small Publication hold: historical priority and responsible human approval pending\par}
+\end{center}
+\begin{abstract}
+On the \(m\)-subsets of a \(2m\)-set, we give an elementary description of
+the binary image of the matrix \(\binom{b+|X\cap Y|}{k}\bmod2\), for
+\(m,b\ge0\) and every integer \(k\). A fixed decomposition of the subset
+module into small regular modules of binary cubes works simultaneously for
+all intersection tables. For a single shifted binomial, a carry calculation
+puts each nonzero multiplier, up to a unit, into a product of independent
+square-zero coordinates. Its least monomial degree therefore gives its rank.
+We distinguish three questions for combined operators: their common block
+representation survives; the special image formula does not hold for an
+arbitrary sum; and the individual coordinate systems need not be compatible.
+Explicit blocks of dimensions sixteen and eight have sum rank six and
+image-intersection dimension three, respectively. We prove exact intersection and sum-rank
+identities for two unshifted binomial symbols and give the original-coordinate
+code for half intersection at dyadic subset size. These formulas concern
+natural-module images. Polynomial computability is already available from
+earlier representation theory, and no claim of first priority or an improved
+integer-factorization algorithm is made.
+\end{abstract}
+
+\section{The rank problem and the formula}
+Let \([n]=\{1,\ldots,n\}\), with \([0]=\varnothing\), and let
+\(\Omega_m=\{X\subseteq[2m]:|X|=m\}\). A matrix whose entries depend
+only on \(|X\cap Y|\) acts on the permutation module
+\(M_m=\F^{\Omega_m}\), the vector space with one basis vector for each
+subset. These matrices form the adjacency algebra of the middle Johnson
+scheme. For \(0\le j\le m\) put \(A_j(X,Y)=[|X\cap Y|=j]\), where
+brackets denote a zero-or-one indicator. A row of \(A_j\) is the
+incidence vector of all \(m\)-sets meeting a fixed one in \(j\) points.
+Its row code consists of the symmetric differences of these neighbourhoods,
+identified with their indicator vectors. Since \(A_j\) is symmetric,
+its image gives this code, and its rank counts the independent generators.
+For instance, two square-zero operators on the \(70\) four-subsets of
+an eight-set will have ranks \(34\) and \(35\) below. The scalar square
+alone does not distinguish these code dimensions.
+
+For integers \(m,b\ge0\) and \(k\in\mathbb Z\), define
+\begin{equation}\label{eq:K}
+ K(X,Y)=\binom{b+|X\cap Y|}{k}\bmod 2\qquad(X,Y\in\Omega_m).
+\end{equation}
+Throughout, \(\binom{a}{r}=0\) for \(r<0\) or \(r>a\) when \(a\ge0\).
+Coefficients of polynomials at negative exponents are zero.
+All ranks and images are over \(\F\). Extension of scalars to any
+field of characteristic two preserves the ranks. Write \(d\sub h\) if
+\(d,h\) are nonnegative integers and every set bit of \(d\) is a set
+bit of \(h\). A negative argument makes this predicate false.
+Write \(\wt(d)\) for the number of set bits of \(d\).
+
+\paragraph{Integer multiplicities.}
+The following recurrence depends only on \(m\). Start with \(2m\)
+sites of weight \(1\) at level \(q=0\). A state contains the list of
+retained counts at levels below \(q\), and \(n\) incoming sites of weight
+\(2^q\). If \(n\le2\), append \(n\) when positive and terminate. Otherwise
+retain \(a=1\) for odd \(n\), \(a=2\) for even \(n\), and put \(J=(n-a)/2\).
+For each \(v=0,\ldots,J\), append \(a\) and continue at level \(q+1\)
+with \(v\) incoming sites and branching multiplicity
+\begin{equation}\label{eq:mult}
+                 \binom{J}{v}\,2^{J-v}.
+\end{equation}
+Start with multiplicity one, multiply along a path and add coincident
+states over the integers. The terminal list is called a profile.
+For \(m>0\) its first count is two and every recorded count is one
+or two. Each level with count two begins a group, which includes all
+the following singleton levels up to the next group or the end.
+A group ending at level \(q\) has endpoint weight \(2^q\). Write
+\(L_1<\cdots<L_s\) for all the endpoint weights and \(h=L_1+\cdots+L_s\).
+Denote the accumulated multiplicity by \(\mu_h\), with value zero for
+unattained \(h\). The set bits of \(h\) recover the ends, hence the
+profile. The total site weight is \(2h\le2m\), as proved below.
+
+For a profile, write \(\B_h=\F[y_1,\ldots,y_s]/(y_1^2,\ldots,y_s^2)\).
+For \(d\sub h\), let \(y(d)=\prod_{i:\,L_i\sub d}y_i\), with empty product
+one. A \emph{coordinate system} of \(\B_h\) is the image of
+\(y_1,\ldots,y_s\) under an algebra automorphism. The coordinates can
+include higher-degree terms in the original generators.
+
+\begin{theorem}[Image and rank]\label{thm:main}
+For \(m>0\), \(b\ge0\), and \(k\in\mathbb Z\), let
+\[
+ n_0=b+m-k,\qquad S_h=\{d\sub h:n_0-d\sub b\},\qquad
+ P_h=\sum_{d\in S_h}y(d).
+\]
+There is an explicit vector space isomorphism, independent of \(b,k\),
+\(M_m\simeq\bigoplus_{h=1}^m\B_h^{\oplus\mu_h}\) (omitting zero
+multiplicities) under which \(K\) is multiplication by \(P_h\) on
+each copy of \(\B_h\). If \(S_h=\varnothing\), this image is zero.
+Otherwise put \(D_h=\min_{d\in S_h}\wt(d)\). In a coordinate system
+\(z_1,\ldots,z_s\) constructed below, \(P_h\) is a unit times
+\(z_1\cdots z_{D_h}\). Its image is the ideal with basis
+\[
+ \left\{z_1\cdots z_{D_h}\prod_{i\in T}z_i:
+               T\subseteq\{D_h+1,\ldots,s\}\right\}.
+\]
+Consequently the integer rank is
+\begin{equation}\label{eq:rank}
+ \rk K=\sum_{h=1}^m\mu_h r_h,\qquad
+ r_h=
+ \begin{cases}
+ 0 & S_h=\varnothing,\\
+ 2^{\wt(h)-D_h} & S_h\ne\varnothing .
+ \end{cases}
+\end{equation}
+For \(m=0\) there is a single entry, and its rank is \(\binom bk\bmod2\).
+\end{theorem}
+
+The proof has three steps. First, subset incidences turn the operator
+into coefficients of two polynomial maps on a tensor power. A three-site
+decomposition for both maps proves the recurrence. Second, only two choices
+per group survive at middle weight. Counting the sites shared by two
+such choices gives the multiplier \(P_h\), including a shift when weight
+was lost in the decomposition. Third, a two-state addition with carries
+constructs the coordinates of the image. The last step uses the single
+shifted binomial in \eqref{eq:K}. Section~\ref{sec:combined} exhibits a
+sum of two symbols for which its conclusion fails.
+Section~\ref{sec:combined} gives the valid combined-operator statements
+and a separate obstruction to shared image coordinates. The candidate
+contribution is the explicit carry description of singular images,
+rather than a claim of previously unknown polynomial computability.
+The prior-work boundary is set out in Section~\ref{sec:literature}.
+
+\section{From subset incidences to invariant summands}
+Put \(C_e(X,Y)=\binom{|X\cap Y|}{e}\bmod2\), for \(0\le e\le m\).
+These are binomial symbols; \(A_j\) denotes an exact-intersection relation.
+For \(0\le e\le m\), let \(W_e(Z,X)=[Z\subseteq X]\) with rows
+the \(e\)-subsets and columns \(\Omega_m\). The \((X,Y)\)-entry of
+\(W_e^{\mathrm T}W_e\) counts common \(e\)-subsets. Taking coefficients
+in \((1+x)^b(1+x)^{|X\cap Y|}\) gives
+\begin{equation}\label{eq:inc}
+             K=\sum_{e=0}^m\binom b{k-e}W_e^{\mathrm T}W_e
+             \quad\text{over }\F .
+\end{equation}
+
+A site \(V_q\) has basis \(u,v\), called empty and occupied, of
+\emph{formal integer} weights \(-2^q,+2^q\). On it define the deletion
+and addition shears by
+\[
+ D(x)u=u,\quad D(x)v=v+x^{2^q}u,\qquad
+ E(x)u=u+x^{2^q}v,\quad E(x)v=v .
+\]
+On a word in a tensor product, act on every site with the same
+indeterminate \(x\) and expand by multilinearity. Write \(D_r=[x^r]D(x)\)
+and \(E_r=[x^r]E(x)\) for these tensor operators. They delete and add
+all possible sets of sites of total site weight \(r\), respectively.
+More precisely, each such choice contributes one resulting word.
+A word of occupied site weight \(a\) and total site weight \(T\) has
+formal weight \(2a-T\). This grading is by integers even over \(\F\).
+
+The weight-zero words of \(V_0^{\otimes 2m}\) are the original \(m\)-sets.
+On their span,
+\begin{equation}\label{eq:shears}
+                   W_e^{\mathrm T}W_e=E_{m-e}D_{m-e}.
+\end{equation}
+Indeed the intermediate \(e\)-set must be contained in both endpoints.
+We therefore decompose the two polynomial maps simultaneously, with
+the grading. This carries both coefficient operators through the same
+change of basis. In particular the argument needs no compatibility of
+the new basis with transposition.
+
+\begin{lemma}[Three sites]\label{lem:three}
+As graded spaces with both polynomial shears, for each \(q\ge0\),
+\[
+             V_q^{\otimes3}\simeq
+      (V_q\otimes V_{q+1})\ \oplus\ V_q\ \oplus\ V_q .
+\]
+\end{lemma}
+\begin{proof}
+Take \(q=0\) and let \(e_i\) be the sum of all three-letter words with
+\(i\) occupied sites, \(0\le i\le3\). Direct expansion gives
+\begin{align*}
+ D(x)e_0&=e_0,                         &D(x)e_1&=e_1+xe_0,\\
+ D(x)e_2&=e_2+x^2e_0,                  &D(x)e_3&=e_3+xe_2+x^2e_1+x^3e_0 .
+\end{align*}
+For example a specified singleton in \(D(x)e_2\) has two preimages.
+Complement all three letters to obtain \(E(x)\). Identify
+\(e_0,e_1,e_2,e_3\) with \(uu,vu,uv,vv\), respectively, on sites of
+weights \(1,2\). The displayed rules and their complements are exactly
+the two tensor shears, and the formal weights agree.
+
+Let \(s_i\) be the singleton at position \(i\), and \(t_i\) its
+complementary doubleton. For \(c=(c_1,c_2,c_3)\) with \(\sum_i c_i=0\),
+put \(S(c)=\sum_i c_i s_i\), \(T(c)=\sum_i c_i t_i\).
+Deletion fixes \(S(c)\) and takes \(T(c)\) to \(T(c)+xS(c)\):
+the coefficient of \(s_j\) after one deletion is \(\sum_{i\ne j}c_i=c_j\),
+and the two-deletion coefficient vanishes. Complement supplies the
+opposite shear. Thus \(S(c),T(c)\) have the two weights and arrows of
+a single site. Use \(c=(1,1,0),(0,1,1)\) as a basis of the sum-zero
+plane. Its direct complement in each three-word layer is spanned by
+\((1,1,1)\), whose coordinate sum is one. This proves a direct
+decomposition of all eight dimensions. Substituting \(x^{2^q}\) for
+\(x\) and multiplying formal weights by \(2^q\) proves the assertion
+at every level. These identities hold coefficient by coefficient.
+\end{proof}
+
+Apply Lemma~\ref{lem:three} repeatedly at the lowest unprocessed level.
+Whatever the outcome of one split, the number of sites there drops by
+two. The first summand sends one site to the next level. The other two
+summands increase its multiplicity without sending a site. After
+\(J\) splits, exactly \(v\) promotions can occur in \(\binom Jv\) ways,
+and each of the remaining \(J-v\) choices has multiplicity two. This
+proves \eqref{eq:mult}. Tensoring the displayed basis maps with the
+identity on the other sites gives an explicit splitting throughout
+(for example always choose the first three available sites).
+A promotion preserves total site weight, and each other choice loses
+\(2\cdot2^q\). Hence the total is at most \(2m\). There are no skipped
+positive levels, and the first retained count is two when \(m>0\).
+All summands are invariant under both shears and respect the grading,
+so restricting their direct sum to weight zero gives a direct sum on \(M_m\).
+
+\section{The middle weight space of a terminal summand}
+A group starting at weight \(a\) and ending at weight \(L\) has two
+sites of weight \(a\) followed by one each of weights \(2a,4a,\ldots,L\)
+if \(L>a\). Their total is \(2L\), also when \(L=a\). The total over
+the groups is \(2h\), so a word is central (of formal weight zero)
+exactly when its occupied site weight is \(h\).
+
+\begin{lemma}\label{lem:cube}
+A central word occupies exactly \(L_i\) in the \(i\)-th group. It has
+two complementary choices there, independent between groups. Thus the
+central words form a binary cube of \(2^s\) vertices.
+\end{lemma}
+\begin{proof}
+Start with the lowest group. After the required weights in all lower
+groups have been selected, the remaining target is \(\sum_{j\ge i}L_j\),
+which is \(L_i\) modulo \(2L_i\). Every site in a higher group has weight
+divisible by \(2L_i\). The current group has total \(2L_i\), so its
+occupied weight must be \(L_i\). If its last site is unique, its
+predecessors together have exactly the same weight, giving only the
+two complementary choices. For an isolated doubled level one chooses
+either of the two equal sites. These choices realize the required
+weight independently in every group.
+\end{proof}
+
+For central words \(X',Y'\), let \(I\) be the sum of \(L_i\) over
+groups on which they agree. On a disagreement their occupied sites are
+disjoint. On agreement their common occupied sites have total weight
+\(L_i\). If \(w\) runs through the weights of all common occupied sites,
+the polynomial counting their subsets by weight is
+\[
+                     \prod_{w}(1+x^w)=(1+x)^I\quad\text{in }\F[x],
+\]
+because \(w\) is a power of two. For the coefficient of the composition
+in \eqref{eq:shears} an intermediate word consists of common sites
+of weight \(h-(m-e)\). A given intermediate word specifies both the
+deletion and the addition. Its count is therefore
+\(\binom I{h+e-m}\bmod2\). Summing \eqref{eq:inc}, the block entry is
+\begin{equation}\label{eq:entry}
+ \sum_{e=0}^m \binom b{k-e}\binom I{h+e-m}
+           =\binom{b+I}{k+h-m}\pmod2.
+\end{equation}
+For the convolution, every index \(u\in[0,I]\) corresponds to
+\(e=m-h+u\in[0,m]\), since \(I\le h\le m\). This accounts for the
+shift even in a component with \(h<m\).
+
+On the cube let \(g_i\) flip choice \(i\). These commuting involutions
+act regularly: the products \(\prod_{i\in T}g_i\) applied to a fixed
+vertex run through the vertex basis once. Thus the center is the
+regular module of their group algebra, identified with \(\B_h\) by
+\(y_i=1+g_i\). Indeed \(y_i^2=0\), the \(y_i\) generate the algebra,
+and both algebras have dimension \(2^s\). The matrix in \eqref{eq:entry}
+is the coefficient of \(x^{k+h-m}\) in the multiplication operator
+\begin{equation}\label{eq:gen}
+ (1+x)^b\prod_{i=1}^s\bigl((1+x)^{L_i}+g_i\bigr)
+                  =(1+x)^b\prod_{i=1}^s(x^{L_i}+y_i).
+\end{equation}
+In the left product each nonflipped group supplies its agreement factor
+and each flipped group contributes the translation. In the right product
+the coefficient multiplying \(y(d)\) is
+\(\binom b{k-m+d}=\binom b{n_0-d}\) with the stated zero conventions.
+The identity
+\((1+x)^b=\prod_{2^q\sub b}(1+x^{2^q})\) in \(\F[x]\) shows that this
+coefficient is one exactly for \(n_0-d\sub b\). Distinct masks label
+distinct monomials. This proves the direct-sum and multiplier assertions
+of Theorem~\ref{thm:main}.
+
+\subsection{The same blocks for every intersection table}
+For a table \(f:\{0,\ldots,m\}\to\F\), write
+\(T_f(X,Y)=f(|X\cap Y|)\). Its unique binomial expansion is
+\begin{equation}\label{eq:pascal}
+ f(t)=\sum_{e=0}^m c_e\binom te,\qquad
+ c_e=\sum_{t=0}^e\binom et f(t)\quad\text{in }\F .
+\end{equation}
+Indeed the Pascal matrix is lower triangular with diagonal one; its inverse
+over the integers has entries \((-1)^{e-t}\binom et\), which reduce to the
+displayed coefficients. This inverse identity also follows by summing
+\(\binom es\binom st=\binom et\binom{e-t}{s-t}\).
+
+\begin{theorem}[Simultaneous block representation]\label{thm:simultaneous}
+Fix \(m>0\). The single decomposition constructed above identifies every
+\(T_f\), simultaneously, with multiplication on each copy of \(\B_h\) by
+\begin{equation}\label{eq:general-mult}
+                  P_h(f)=\sum_{d\sub h}c_{m-d}\,y(d).
+\end{equation}
+Let \(p_d=c_{m-d}\). In the monomial basis indexed by submasks of \(h\),
+its multiplication matrix has row \(u\), column \(v\) equal to
+\begin{equation}\label{eq:small-matrix}
+ M_h(f)_{u,v}=\begin{cases}p_{u\setminus v},&v\sub u,\\0,&v\not\sub u.
+ \end{cases}
+\end{equation}
+Here \(u\setminus v\) deletes the bits of \(v\) from \(u\).
+Thus \(\rk T_f=\sum_h\mu_h\rk M_h(f)\).
+For any finite list \(f_1,\ldots,f_r\), sums and products of the operators
+correspond to sums and products of their multipliers in these same blocks.
+Moreover, on each copy of \(\B_h\),
+\[
+ \sum_i\im T_{f_i}\longleftrightarrow (P_h(f_1),\ldots,P_h(f_r)),\qquad
+ \bigcap_i\im T_{f_i}\longleftrightarrow
+                 \bigcap_i(P_h(f_i)).
+\]
+The common kernel is the annihilator of the first ideal. Its dimension is
+\[
+       2^{\wt(h)}-\dim(P_h(f_1),\ldots,P_h(f_r)).
+\]
+All dimensions on the original module are obtained by the same
+\(\mu_h\)-weighted sums. At \(m=0\), use the one-dimensional scalar
+operators \(f(0)\).
+\end{theorem}
+\begin{proof}
+The three-site maps and the central cube bases were chosen without referring
+to the table. Setting \(b=0,k=e\) in \eqref{eq:gen} gives the monomial
+\(y(m-e)\) if \(m-e\sub h\), and zero otherwise. Linearity proves
+\eqref{eq:general-mult}. Multiplication by \(y(d)\) sends \(y(v)\)
+to \(y(d\mathbin{\vert}v)\) when the masks are disjoint and to zero
+otherwise; here \(\vert\) means bitwise union. This proves
+\eqref{eq:small-matrix}. The image of multiplication by a polynomial is
+its principal ideal. Direct sums commute with these finite image operations,
+and composing multiplication maps multiplies their polynomials.
+
+For the common kernel, let \(I=(P_h(f_1),\ldots,P_h(f_r))\).
+An element kills all the generators exactly when it annihilates \(I\).
+The bilinear pairing \(\langle a,b\rangle=[y(h)]ab\) on \(\B_h\)
+is nondegenerate: each monomial pairs with its complementary monomial.
+If \(a\) is orthogonal to \(I\), then for \(i\in I\) and all \(b\)
+we have \(\langle ai,b\rangle=\langle a,ib\rangle=0\); hence \(ai=0\).
+The reverse implication is immediate, so \(\Ann(I)=I^\perp\), proving
+the dimension claim.
+\end{proof}
+
+The theorem is an explicit realization of simultaneous small-block
+computation, which is already a consequence of the older decomposition
+theory discussed below. It does not assert that \(P_h(f)\) has the special
+normal form in Theorem~\ref{thm:main}. Nor does it identify the image of
+a sum with the sum of the images. It fixes the same \(m\), subset module
+and basis throughout; arbitrary projections of these operators are a
+different problem.
+
+\section{Carries and the image ideal}\label{sec:carries}
+In \(\B_h\), write \(\mathfrak m=(y_1,\ldots,y_s)\). Every element of
+\(\mathfrak m\) squares to zero by the Frobenius identity. An element
+is a unit exactly when its constant term is one. In particular,
+\(\mathfrak m\) is the unique maximal ideal. The following argument
+extracts more from the mask condition than the mere facts that
+\(P_h\) is a unit or \(P_h^2=0\).
+
+If \(n_0<0\) or \(n_0>b+h\), then \(P_h=0\). Otherwise read binary
+digits from low to high in the equation \(e+d=n_0\), where \(e\sub b\)
+and \(d\sub h\). At a position \(q\), put \(y=y_i\) if \(L_i=2^q\),
+and \(y=0\) otherwise. Before that position let \(F,G\) sum the
+monomials for partial choices matching the lower target digits with
+incoming carry zero or one, respectively. Start at \((1,0)\). A chosen
+digit of \(d\) contributes \(y\), and a chosen digit of \(e\) contributes
+one. The updates in \(\B_h\) are
+\begin{equation}\label{eq:carry}
+\begin{array}{cc|cc}
+ b_q&(n_0)_q & F_{\mathrm{new}} & G_{\mathrm{new}}\\ \hline
+ 0&0 & F & yG\\
+ 1&1 & (1+y)F+G & yG\\
+ 0&1 & yF+G & 0\\
+ 1&0 & F & yF+(1+y)G .
+\end{array}
+\end{equation}
+In each row enumerate \(e_q\in\{0,\ldots,b_q\}\) and \(d_q\in\{0,1\}\)
+subject to \(e_q+d_q+c=(n_0)_q+2c'\), for the incoming and outgoing
+carries \(c,c'\). Setting \(y=0\) deletes the unavailable \(d_q=1\)
+terms. For example, in the last row, incoming zero reaches outgoing
+zero by choosing neither digit and outgoing one by choosing both.
+Incoming one reaches outgoing one by choosing exactly one digit.
+After all bits of \(b,h,n_0\) are read, keep \(F\). For each complete
+\(d\), the possible \(e=n_0-d\) is unique, so the surviving sum is \(P_h\).
+
+\begin{lemma}\label{lem:normal}
+The final \(F\) in \eqref{eq:carry} is zero or a unit times a product of
+distinct members of a coordinate system of \(\B_h\), allowing the empty
+product.
+\end{lemma}
+\begin{proof}
+Call a row with \((b_q,(n_0)_q)=(0,1)\) a closing step. Between consecutive
+closing steps (also before the first and after the last), factor the pair
+as \(F=\tau U,\ G=\tau H\). Here \(\tau\) uses only variables of previously
+closed segments, \(U\) has constant term one, and \(H\) is zero or a
+nonempty product of distinct coordinates among the current segment
+variables. Initially \((\tau,U,H)=(1,1,0)\). If \(\tau=0\), both states
+stay zero. For \(\tau\ne0\) the following are identities after factoring
+out \(\tau\), with no division by \(\tau\).
+
+A fresh variable \(y\) can always be replaced by \(H_0+yV\), where
+\(H_0\) is in the augmentation ideal of the old variables and \(V\)
+is a unit in them. This replacement fixes the old algebra, preserves
+\(y^2=0\), and its inverse sends \(y\) to \(V^{-1}(y+H_0)\).
+It therefore extends any old coordinate system to a new one.
+
+In a \(00\) or \(11\) row, the new \(H\) is \(yH\), zero if \(y=0\)
+and otherwise the old product times a fresh coordinate whenever \(H\ne0\).
+The new \(U\) is either \(U\) or \((1+y)U+H\), still of constant term one.
+In a \(10\) row, \(U\) stays fixed and \(H\) becomes \(H+y(U+H)\).
+If the bit has no variable, \(H\) stays fixed. Otherwise \(U+H\) is
+a unit, so this entire expression is one coordinate by the replacement
+just proved.
+
+In a \(01\) row the new pair is \((\tau(H+yU),0)\).
+If \(y\) is present, \(H+yU\) is one coordinate. If \(y\) is absent, the
+factor is \(H\), either zero or the indicated coordinate product. Absorb
+this factor into \(\tau\) and start a new segment with \(U=1,\ H=0\).
+The closed factors belong to disjoint sets of variables, so their chosen
+coordinates form part of one coordinate system on the full algebra.
+At the end \(F=\tau U\) with \(U\) a unit, proving the claim.
+\end{proof}
+
+To count the coordinates in the product, \(\mathfrak m^i\) is spanned
+by the squarefree monomials of degree at least \(i\). An automorphism
+preserves this filtration, and multiplying by a unit preserves membership
+in each \(\mathfrak m^i\) in both directions. A product of \(D\) distinct
+coordinates lies in \(\mathfrak m^D\setminus\mathfrak m^{D+1}\).
+For the nonzero \(P_h\) expressed in the original variables, that same
+index is its least monomial degree, namely \(\min_{d\in S_h}\wt(d)\).
+In the coordinates of Lemma~\ref{lem:normal}, multiplication by the
+product has image spanned by all monomials containing the \(D\) factors. They
+are linearly independent and number \(2^{s-D}\). The unit leaves the
+ideal unchanged. Summing over the direct decomposition proves all
+remaining assertions of Theorem~\ref{thm:main}.
+
+\section{Individual relations and examples}\label{sec:examples}
+\begin{corollary}\label{cor:relation}
+For \(0\le j\le m\), the binary rank of \(A_j\) and the dimension of
+its binary row code are given by \eqref{eq:rank} for \(m>0\), using
+\[
+                        S_h=\{d\sub h:j\sub m-d\}.
+\]
+For \(m=0\), \(A_0\) is the \(1\)-by-\(1\) identity.
+\end{corollary}
+\begin{proof}
+Choose \(Q=2^\ell>m\), \(k=Q-1,\ b=Q-1-j\). The parity criterion for
+binomials from \eqref{eq:gen} says that \(\binom{b+t}{k}\) is odd when
+all the lowest \(\ell\) bits of \(b+t\) are one. This is precisely
+\(t\equiv j\pmod Q\), hence \(t=j\) on \(0\le t\le m\).
+Here \(n_0=m-j\) and \(b\) is the bitwise complement of \(j\) in the
+lowest \(\ell\) bits. With \(u=m-d\in[0,m]\), \(u-j\sub b\) means
+\(u-j\ge0\) and its set bits are disjoint from those of \(j\).
+Equivalently \(u\) is the carry-free sum of \(j\) and \(u-j\), that is,
+\(j\sub u\). Symmetry identifies the image with the row code.
+\end{proof}
+
+\paragraph{Square and endpoints.}
+The constant term of every \(P_h\) is \(\binom b{k-m}\bmod2\);
+its other terms square to zero. Thus \(K^2=\binom b{k-m}\id\)
+over \(\F\), including the scalar case \(m=0\). For \(A_j\) this says
+\(A_j^2=(\binom mj\bmod2)\id\), by the criterion \(0\in S_h\).
+In particular odd \(\binom mj\) gives full rank. The endpoint relations
+\(A_0,A_m\) are complement and identity. For \(k<0\) or \(k>b+m\)
+the matrix \(K\) is zero. At \(k=0\) it is all ones of rank one,
+and at \(k=b+m\) it is the identity. For the unshifted symbol
+\(b=0\), one has \(S_h=\{m-k\}\) if \(m-k\sub h\), and the empty
+set otherwise. These multipliers are already monomials when nonzero.
+
+\begin{corollary}[Half intersection at dyadic size]\label{cor:dyadic}
+Let \(m=2^u\) with \(u\ge1\) and \(T=\binom{2m}{m}/2\). Then
+\(\rk A_{m/2}=T-1\). In the original subset coordinates its row code
+consists exactly of words constant on each complementary pair, with
+even weight on a choice of one representative per pair. Its minimum
+nonzero Hamming weight is four.
+\end{corollary}
+\begin{proof}
+For \(j=m/2\), the bit of weight \(j\) in \(m-d\) is one exactly for
+\(1\le d\le m/2\) among \(0\le d\le m\). If \(0<h<m\), any set bit
+of \(h\), taken alone as a mask, lies in this interval. Thus \(D_h=1\)
+and the image has half the dimension of that block. At \(h=m\) the
+only submasks are \(0,m\), neither admissible. This block has dimension
+two and occurs once: to attain \(h=m\) the total site weight must
+never decrease, forcing every split to promote, with multiplicity one.
+This path exists. Taking half of the remaining \(\binom{2m}{m}-2\)
+dimensions proves the rank.
+
+A row takes the same value on \(Y\) and on its complement because
+\(j=m-j\). Its weight on the \(T\) pairs is \(\binom m{m/2}^2/2\):
+choose \(m/2\) points on each side of \(X\), then identify complements.
+This weight is even, since \(\binom m{m/2}=2\binom{m-1}{m/2-1}\).
+The even-weight subspace on the pairs has dimension \(T-1\), forcing
+equality after duplicating coordinates. Since \(T\ge 3\), choosing
+two pairs gives weight four and every nonzero word uses at least two.
+\end{proof}
+
+For \(m=4\) the recurrence begins with \(n=8\), \(a=2\), \(J=3\).
+Passing \(v=0,1,2,3\) gives multiplicities \(8,12,6,1\). At \(v=3\)
+one more split contributes two copies to \(h=2\) and one to \(h=4\).
+The computation for \(A_2\) is
+\[
+\begin{array}{c|rrrr}
+ h&1&2&3&4\\ \hline
+ \mu_h&8&14&6&1\\
+ 2^{\wt(h)}&2&2&4&2\\
+ r_h&1&1&2&0
+\end{array}
+\qquad
+ \rk A_2=8+14+12=34 .
+\]
+By comparison \(\id+A_0\) is the all-ones \(2\)-by-\(2\) block on
+each complementary pair, giving rank \(35\). Both operators square
+to zero. At \(m=8\), Corollary~\ref{cor:dyadic} gives \(6{,}434\) in
+dimension \(12{,}870\).
+
+\paragraph{A nonlinear coordinate on an actual block.}
+Take \(m=38,\ j=13\). The incoming counts \(76,14,6,2\) form a valid
+branch of \eqref{eq:mult} and retain two sites at each of four levels.
+Thus \(h=15\) with endpoint weights \(1,2,4,8\). To see exactly which
+masks survive, \(38-d\) ranges from \(23\) to \(38\) for \(0\le d\le15\).
+Only \(29\) and \(31\) contain the bits of \(13\), giving \(d=9,7\).
+Here and in the next example use subscripts equal to the \emph{weights}
+of the variables. The multiplier and a choice of coordinates are
+\[
+    P_h=y_1(y_8+y_2y_4),\qquad
+    (z_1,z_2,z_3,z_4)=(y_1,\ y_8+y_2y_4,\ y_2,\ y_4).
+\]
+The substitution is invertible by adding \(y_2y_4\) again. An image
+basis consists of \(z_1z_2\) times \(1,z_3,z_4,z_3z_4\). The minimum
+\(\min(\wt(9),\wt(7))=2\) therefore measures the image even when the
+original polynomial has terms of different degrees.
+
+\section{Combined operators: valid identities and two failures}\label{sec:combined}
+The common representation gives useful exact formulas for the binomial
+symbols \(C_e\). Here the intersection is an intersection of subspaces in
+the \emph{same original subset coordinates}, not just an equality of dimensions.
+
+\begin{proposition}[Two unshifted symbols]\label{prop:two}
+Fix \(m\ge0\) and \(0\le e,f\le m\). Put \(a=m-e\), \(b=m-f\),
+\(u=a\mathbin{\vert}b\), and \(J=C_{m-u}\), with \(C_j=0\) for \(j<0\).
+Then
+\begin{align}
+ \im C_e\cap\im C_f&=\im J,\label{eq:intersect}\\
+ \dim(\im C_e+\im C_f)&=\rk C_e+\rk C_f-\rk J,\label{eq:joint}\\
+ C_eC_f&=\begin{cases}J,&a\mathbin{\&}b=0,\\0,&a\mathbin{\&}b\ne0.
+              \end{cases}\label{eq:product}
+\end{align}
+Here \(\&\) means bitwise intersection. The rank of the sum is
+\begin{equation}\label{eq:two-rank}
+\rk(C_e+C_f)=\begin{cases}
+ 0,&a=b,\\
+ \rk C_e,&a\sub b,\ a\ne b,\\
+ \rk C_f,&b\sub a,\ a\ne b,\\
+ \rk C_e+\rk C_f-2\rk J,&a,b\text{ incomparable under }\sub.
+\end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+At \(m=0\) there is only \(e=f=0\), and the statements follow directly.
+In a block \(\B_h\), the symbols are monomials \(y(a),y(b)\) when their
+masks are available, otherwise zero. Their ideals have as bases the
+monomials containing their masks. The common basis monomials contain
+\(u\), proving \eqref{eq:intersect}; if \(u>m\), it is unavailable in
+every block. Dimension inclusion-exclusion gives \eqref{eq:joint}.
+The multiplication rule proves \eqref{eq:product}.
+
+Coincident monomials cancel. Under strict containment the sum is the
+smaller monomial times \(1+y(\text{difference})\), a unit; this proves
+the two containment cases, including blocks where masks are unavailable.
+For incomparable masks, write their sets of bits as
+\(A=T\sqcup U\), \(B=T\sqcup V\), where \(U,V\) are nonempty and
+disjoint, and let \(W\) contain the unused bits of \(h\).
+When both masks are available, factor out \(y_T\) and use
+\(A'=y_U, B'=y_V\) on the exclusive variables. An image basis for
+multiplication by \(A'+B'\) is
+\[
+ A'+B',\quad B'y_S\ (\varnothing\ne S\subsetneq U),\quad
+ A'y_R\ (\varnothing\ne R\subsetneq V),\quad A'B'.
+\]
+Direct multiplication spans these vectors: a nonempty input using both
+exclusive sets is killed; an input using just one set gives the
+corresponding displayed monomial; the full set \(U\) or \(V\) gives
+\(A'B'\). Their disjoint monomial supports prove independence.
+Multiplying the basis by \(y_T\) and every monomial in \(W\) therefore gives
+block rank
+\[
+ 2^{|W|}(2^{|U|}+2^{|V|}-2)
+ =2^{\wt(h)-\wt(a)}+2^{\wt(h)-\wt(b)}
+       -2\,2^{\wt(h)-\wt(u)}.
+\]
+If at most one mask is available, the same rank identity holds after
+assigning zero to every unavailable term. Sum with multiplicities.
+\end{proof}
+
+These are consequences of the explicit digit action, not a claim that
+the square-zero algebra or the dimension of a monomial ideal is new.
+More generally, for any list of unshifted symbols their joint image in
+\(\B_h\) has the monomial basis consisting of masks containing at least
+one available generator mask. This is a union of basis sets; it is not
+the rank of the sum of the generators.
+
+\subsection{An arbitrary sum need not have the individual image formula}
+Take \(m=15\) and the valid branch \(30\to14\to6\to2\). It retains
+two sites at each of four levels, so \(h=15\), \(\mu_{15}=1\), and
+the center is \(\B_{15}\) of dimension sixteen. Index the variables
+by weights \(1,2,4,8\). The table
+\(f(t)=\binom t{12}+\binom t3\pmod2\) gives
+\[
+ P=y_1y_2+y_4y_8.
+\]
+An image basis is
+\[
+ y_1y_2+y_4y_8,\quad y_1y_4y_8,\quad y_2y_4y_8,\quad
+ y_1y_2y_4,\quad y_1y_2y_8,\quad y_1y_2y_4y_8.
+\]
+The output-degree dimensions are \(1,4,1\), so the rank is six.
+The least monomial degree is two; the individual formula would give
+four. A unit times a coordinate product has nonzero rank a power of
+two, so no algebra coordinate change repairs that formula for this sum.
+The two separate ideals have dimensions four, their joint image has
+dimension seven, and their intersection and product images both span
+the top monomial. Notice that the \emph{summands} already are monomials
+in common coordinates. This example alone does not disprove common
+coordinates for individual images.
+
+\subsection{The individual carry coordinates need not be shared}
+A smaller block suffices for a different failure. Set \(m=7\) and use
+the all-promotion branch \(14\to6\to2\), giving \(h=7\),
+\(\mu_7=1\) and the eight-dimensional algebra on weights \(1,2,4\).
+Take the two individual operators
+\[
+ K_{1,4}(X,Y)=\binom{1+|X\cap Y|}{4}\bmod2,\qquad C_3(X,Y).
+\]
+Pascal's identity gives \(K_{1,4}=C_4+C_3\). Their multipliers on this
+block are
+\[
+ P=y_4+y_1y_2,\qquad Q=y_4.
+\]
+Both fit Theorem~\ref{thm:main}. With \(H=y_1y_2y_4\), bases of
+their images are, respectively,
+\[
+ \{y_4+y_1y_2,\ y_1y_4,\ y_2y_4,\ H\},\qquad
+ \{y_4,\ y_1y_4,\ y_2y_4,\ H\}.
+\]
+Their intersection is spanned by the last three common vectors and
+has dimension three; their joint image has dimension five. By contrast,
+\(P+Q=y_1y_2\) has rank two and \(PQ=H\) has rank one.
+
+In one algebra coordinate system, two principal coordinate-monomial
+ideals intersect in the principal ideal for the union of their variable
+sets. Two dimension-four such ideals in this eight-dimensional algebra
+therefore intersect in dimension two or four, never three. Consequently
+one cannot simultaneously put \emph{these two images} into the
+individual normal form on \(\B_7\). This does not obstruct a common
+ordinary vector-space basis adapted to two subspaces, which always
+exists. It does not obstruct Theorem~\ref{thm:simultaneous}'s fixed
+cube coordinates.
+
+\subsection{Exact ranks on the full subset module}
+The following integer values include every block. ``Joint'' is the
+dimension of the sum of the images; ``intersection'' is the dimension
+of their intersection. The columns refer to different values of \(m\).
+\begin{center}\small
+\begin{tabular}{lrr}\hline
+Quantity & \((C_{12},C_3),\ m=15\) & \((K_{1,4},C_3),\ m=7\)\\\hline
+Ambient dimension & 155,117,520 & 3,432\\
+Rank of first & 12,093,004 & 728\\
+Rank of second & 4,060 & 364\\
+Rank of sum & 12,097,062 & 366\\
+Joint & 12,097,063 & 729\\
+Intersection & 1 & 363\\
+Rank of product & 1 & 1\\\hline
+\end{tabular}
+\end{center}
+For \(m=15\) these are exact small-block computations using the proved
+decomposition, not direct elimination of the enormous ambient matrix.
+For \(m=7\) literal full-matrix elimination and multiplication give
+the same values. For example, the \(m=15\) masks \(3,12\) have disjoint
+union fifteen, so Proposition~\ref{prop:two} uses \(J=C_0\) of rank one.
+At \(m=7\), the masks for \(C_4,C_3\) are \(3,4\), again with
+\(J=C_0\). Thus \(\rk K_{1,4}=366+364-2=728\).
+The multiplicity vectors are
+\begin{align*}
+ (\mu_h)_{h=1}^7={}&(64,560,364,208,64,12,1),\\
+ (\mu_h)_{h=1}^{15}={}&(16{,}384,\ 10{,}340{,}096,\ 7{,}303{,}360,\ 14{,}564{,}032,\\
+ &7{,}619{,}808,\ 5{,}627{,}856,\ 2{,}375{,}100,\ 1{,}085{,}760,\\
+ &336{,}544,\ 94{,}976,\ 19{,}720,\ 3{,}248,\ 376,\ 28,\ 1).
+\end{align*}
+They satisfy \(\sum_h\mu_h2^{\wt(h)}=\binom{2m}{m}\).
+
+\section{Evaluation cost}
+The rank in \eqref{eq:rank} can be calculated from \(m,b,k\) without
+constructing \(M_m\). At level \(q\) of the recurrence there are at
+most \(2^q\) lower prefixes of counts one or two, and at most
+\(1+\lfloor 2m/2^q\rfloor\) possible incoming counts. There are
+\(O(\log(m+2))\) levels, with \(2^q=O(m+1)\) on all reached states.
+Hence there are \(O((m+1)\log(m+2))\) prefix/count states in all.
+Accumulate equal states before expanding, with at most \(m+1\)
+transitions per state. The binomials in \eqref{eq:mult} can be
+precomputed by Pascal's rule. Partial and total multiplicities count
+actual summands of a space of dimension \(2^{2m}\), so they have
+\(O(m+1)\) bits. The powers of two in the branching factors are ordinary
+integer shifts. Encoding a prefix requires only \(O(\log(m+2))\) bits.
+
+There are at most \(m\) positive terminal values \(h\); its submask sums
+are distinct integers in \([0,h]\), so a single block has
+\(2^{\wt(h)}\le h+1\le m+1\) basis vectors. For each \(h\) enumerate
+these masks, discard those failing the submask test, and minimize their
+popcounts. Alternatively keep the minimum number of chosen \(d\)-bits
+for each of the two carries in \eqref{eq:carry}: for each allowed
+transition add its digit \(d_q\), starting with costs \(0,+\infty\)
+and taking the minimum for each outgoing carry. The zero-carry cost at
+the end is \(D_h\) or \(+\infty\). This minimum counts actual masks
+because a fixed complete \(d\) determines \(e\) uniquely. The bit
+length scanned is \(O(\log(m+2)+\log(b+2)+\log(|k|+2))\).
+Together these bounds give deterministic polynomial \emph{bit} work
+in \(m\) and the binary lengths of \(b,k\), including multiplicity
+arithmetic and output. Even the identity rank has order \(m\) binary
+digits. The cost is for the rank and its block description. Writing
+a dense basis in the original \(\binom{2m}{m}\) coordinates can take
+exponentially more space.
+
+For an explicit table of \(m+1\) binary values, \eqref{eq:pascal}
+and \eqref{eq:small-matrix} construct at most \(m\) matrices of order
+at most \(m+1\). Ordinary binary elimination on these matrices is
+polynomial in \(m\). For \(r\) operators the joint image is found by
+horizontal concatenation of their small matrices, and common kernels
+by the corresponding vertical stack; Theorem~\ref{thm:simultaneous}
+also gives their dimensions from the ideal. Products are computed
+inside each square-zero algebra. This is polynomial work in \(m,r\)
+and the explicit input length, with the same integer multiplicity costs.
+It gives no general minimum-degree shortcut for a sum and no assertion
+of polynomial work in \(\log m\). The explicit image formula for one
+shifted binomial avoids even these small eliminations.
+
+\section{Comparison with prior work}\label{sec:literature}
+\paragraph{Modular tensor and endomorphism algebras.}
+Polynomial-time rank computation already follows from known decomposition
+theory. In the tilting-module description for the algebraic group
+\(\mathrm{SL}_2\) in characteristic two, tensor powers of the natural
+module decompose into indecomposable tilting modules. Doty and Henke
+\cite[Lemmas 1.1 and 1.4]{DH} describe these by Frobenius twists of
+fundamental factors. At highest weight \(\le2m\) there are
+\(O(\log(m+2))\) factors of dimension at most four. In characteristic
+two the factors at weights \(0,1,2\) can be realized by the trivial
+module, a single site and its tensor square. Thus each module has
+polynomial dimension in \(m\). One can subtract their formal weight
+characters from that of the full tensor power in descending highest
+weight, since each highest weight has multiplicity one in its own
+indecomposable. This determines integer multiplicities. Taking the two
+shear coefficients on each module's weight-zero part as in
+\eqref{eq:shears} (with their product passing through the intermediate
+weight), and eliminating on the small blocks, gives a polynomial
+algorithm. This is a deduction from the decomposition theory.
+
+Doty, Erdmann and Henke \cite[Lemma 3.7 and Example 3.10]{DEH} factor
+the divided-power basis elements by binary digits and present the
+equal-part endomorphism algebra by square-zero generators with a
+weighted cutoff. Kochhar \cite[Theorem 3.7]{K} gives related presentations for
+endomorphism algebras of two-row Young modules. The equal-part algebra
+has dimension \(m+1\); here the image is measured in the natural
+module of dimension \(\binom{2m}{m}\). The \(b=0\) case above displays
+the digit monomials directly. For \(b>0\) one must control the image
+of a particular sum of them on that larger module.
+The product identity in Proposition~\ref{prop:two} is exactly
+the old binary digit multiplication rule, in the reversed index
+\(C_e=b(m-e)\), where \(b(i)\) denotes their divided-power basis element;
+its image and rank consequences follow here
+from the displayed action on the natural module. The carry
+normal form does this for \eqref{eq:K}. The rank-six example shows
+why a square-zero presentation alone cannot supply that step.
+
+\paragraph{The Johnson algebra quotient.}
+Write \(\mathcal J_m\) for the adjacency algebra of \(J(2m,m)\) over
+\(\F\). It has the basis \(C_i^{(m)}(X,Y)=\binom{|X\cap Y|}{i}\bmod2\),
+\(0\le i\le m\), by triangularity in intersection size.
+Shimabukuro and Yoshikawa \cite[Eq.~(1), Theorems 3 and 5]{SY} give the
+epimorphism on the Gaussian-binomial basis of Grassmann schemes in
+Theorem~3, explicitly attributed there to Shimabukuro's 2011
+paper~\cite{S}. Their Theorem~5 identifies the basis and the structure
+constants with those for the ordinary Johnson algebra when the prime
+power \(q\equiv1\pmod p\), where \(p\) is the characteristic. Taking
+\(p=2\), an odd prime power such as \(q=3\), and the middle parameters
+gives, for \(m\ge1\),
+\[
+ \mathcal J_m\twoheadrightarrow\mathcal J_{m-1},\qquad
+ C_i^{(m)}\longmapsto C_{i-1}^{(m-1)}\ (1\le i\le m),\qquad
+ C_0^{(m)}\longmapsto0 .
+\]
+The \(m=1\) target is the scalar algebra. The elements \(0\) and
+\(C_0^{(m)}\) have identical quotient images. On \(M_m\) the former
+has rank zero and the latter, the all-ones matrix, has rank one.
+Consequently the quotient image alone does not determine natural-module
+rank. This argument addresses this epimorphism specifically. Their later
+Theorem 7 assumes all distance-regular intersection numbers \(c_i\)
+are nonzero in the coefficient field (and a splitting-field hypothesis).
+It does not cover the binary Johnson scheme at \(m\ge2\), where
+\(c_2=4=0\) in \(\F\). The full
+2011 article was unavailable for inspection; the coordinator encountered
+a publisher CAPTCHA and did not bypass it. Its further results and
+historical priority remain open. In particular, the unverified comparison
+is whether that full article already contains or implies an equivalent
+theorem for the natural-module singular images of all shifted-binomial
+symbols and the same carry rank formula. The quotient counterexample settles
+only what can be inferred from this one epimorphism; it cannot
+settle the contents of the inaccessible article.
+
+\paragraph{Integral forms and inclusion.}
+Ducey, Engelthaler, Gathje, Jones, Pfaff and Plute
+\cite[Theorem 1.7]{D} give a simultaneous integral block triangular
+form that reaches the middle slice. Their Theorem 4.1 explicitly includes arbitrary integer linear
+combinations, so combination itself is not new. Its smaller diagonal-block
+reduction, as in Theorem 3.4, uses the range of Theorem 2.10,
+with ground size \(n\ge3m-1\) for subset size \(m\). Within this range
+the integral invariants retain more than a single modular rank.
+Substituting \(n=2m\) into the smaller-block multiplicity at the top would
+give
+\[
+ \binom{2m}{m}-2\binom{2m}{m-1}+\binom{2m}{m-2}
+ =-\frac{2(m-1)}{(m+1)(m+2)}\binom{2m}{m}<0\quad(m>1).
+\]
+The middle-slice triangular form remains applicable.
+
+Wilson \cite{W} gives diagonal forms for the individual inclusion
+matrices \(W_e\). In \eqref{eq:inc} one must keep the relative positions
+of the images when the Gram products are added. The orbit-matrix
+result of Wilson and Wong \cite[Theorem 9]{WW} requires a column and
+its shadows to be nonzero integer multiples of primitive vectors. For an
+interior relation column \(v_X(Y)=[|X\cap Y|=j]\) with \(0<j<m\),
+its entries have gcd one. Their primitivity test pairs the column
+with the signed transversals of \(m\) disjoint pairs in \([2m]\)
+(their generators for the top null-design lattice). A transversal
+chooses one point per pair, and switching a choice changes its sign.
+An internal pair in \(X\) or its complement cancels all the terms.
+If every pair crosses, orient them all from \(X\) to its complement;
+exactly \(\binom mj\) choices contribute, all of the same sign.
+Thus the gcd of the tests is \(\binom mj>1\), and the column already
+fails the hypothesis. Ducey and Sherwood \cite{DS} compute the rank
+for intersection size one between 2-subsets and \(n\)-subsets over
+arbitrary fields. In our equal-size specialization their general
+Corollary 5.1 gives a lower bound under \(2\nmid\binom mj\).
+
+\paragraph{Known middle-slice ranks and codes.}
+Peeters \cite[\S4.1]{P} treats the ordinary Johnson graph and scalar
+shifts. On this slice the rank of \(A_{m-1}\) for \(m\ge1\) is
+\(\binom{2m-2}{m-1}\) for even \(m\), and \(\binom{2m}{m}\) for odd \(m\).
+For all \(j\), the \(X\)-row of \(A_j\) is the \(X^c\)-row of \(A_{m-j}\).
+This equality of row codes for complementary intersection sizes
+is treated by Fish and Mumba \cite[\S4]{FM}. Fish and Mumba also compute
+the code dimension for \(A_1+A_{m-1}\) \cite[Theorem 1 and Lemma 6]{FM}:
+\[
+ \rk(A_1+A_{m-1})=
+ \begin{cases}
+ \tfrac12\binom{2m}{m},&m\ge3\text{ odd},\\
+ \binom{2m-3}{m-2}-2^{m-2},&m\ge4\text{ even}.
+ \end{cases}
+\]
+This is a published combined-operator result on the middle slice. It must
+not be described as a new consequence originating with this paper. Rank and dimension are only some of the code
+parameters studied in the uniform-subset-graph literature
+\cite{FKM,FM}.
+
+For clarity, the ranks at \(m=6\) in order \(j=0,\ldots,6\) are
+\[
+                   924,\quad252,\quad924,\quad100,\quad924,\quad252,\quad924.
+\]
+Both \(252\)'s are covered by Peeters and the row equivalence. The value
+\(100\) is itself an unshifted-binomial example:
+\([t=3]=\binom t3\bmod2\) for \(0\le t\le6\). In \eqref{eq:rank}
+only \(h=3\) contains the required mask \(m-k=3\) among \(1\le h\le6\);
+this block has rank one and multiplicity \(100\). The \(m=38\) example
+instead exhibits a nonlinear coordinate change for a single relation.
+
+\paragraph{An additional older ideal-theoretic comparison.}
+Charpin's 1989 paper \cite{Ch} concerns minimum dimensions of nilpotent
+principal ideals in modular group algebras of elementary abelian
+\(p\)-groups. The publisher abstract describes lower bounds by the
+radical/Reed--Muller layer and characterization of minimum-dimensional
+ideals. Its full text was not accessible in this review; no exact
+theorem equivalence is asserted. The dimension of an already monomial
+ideal and general modular group-algebra methods are not proposed as
+new here. The specific question is the carry construction for the
+shifted-binomial multipliers and its natural-module application.
+
+\section{Verification, provenance and release status}\label{sec:status}
+The all-parameter proof consists of the explicit polynomial identities,
+graded direct sums, common multiplier representation and carry
+substitutions above. It has no dependency on unpublished notebook
+proofs or finite experiments. Independent internal reconstruction of
+the original single-operator theorem and a separate audit of the
+assembled 17 November manuscript found no gap at its stated scope.
+This release separately rechecks the combined-operator distinctions.
+
+The original review reported \(7{,}528\) literal full-matrix parameter
+checks through \(m=6\), all \(36\) individual relations through \(m=7\),
+\(45{,}984\) terminal checks, and the \(m=8,j=4\) rank. Those are
+\emph{previously reported} computations. Fresh checks for this release
+directly eliminated the sixteen- and eight-dimensional counterexamples and all
+\(84\) unordered pairs of unshifted symbols, including equal pairs,
+on the full subset matrices for \(m=0,\ldots,6\). They also checked all
+\(126\) binary intersection tables for \(m=0,\ldots,5\), and the full
+\(3{,}432\)-dimensional \(m=7\) shifted pair, including its product.
+Independent descending
+formal-character subtraction reproduced the multiplicity recurrence
+for \(m=1,\ldots,80\). The exact ambient values above use the proved
+decomposition. The accompanying standard-library program
+\texttt{middle-johnson-rank-checks.py} records the fresh computations;
+the mathematical proofs do not depend on it.
+
+\paragraph{Recovered evidence.}
+The complete original master was accessible through \emph{every numbered
+section 1--462}, including the corrections and failures. The Johnson source arguments are sections 452--453, with the scalar-square
+and physical-projection boundaries in sections 189 and 445--446 and the
+early-order exclusion in section 454. The complete 17 November TeX and
+independent review including Addendum A1 were accessible. No additional
+post-addendum Johnson manuscript or proof was recovered. The explicit
+combined statements and the shared-coordinate counterexample in this
+release are reconstructions proved above; they are not attributed to
+unseen later material. Accessibility of all 462 sections is not a claim
+that every original proof was independently re-audited for this paper.
+
+\paragraph{Scope and disclosure.}
+The theorem concerns the natural subset module. It provides exact image
+and code-dimension information, including singular cases and intersections
+of selected images. A physical contraction may mix those blocks, and a
+factoring application must separately establish both complete tensor-cut
+costs, actual encoding capacity and the cost of producing and using the
+decomposition. The original generic semiprime objective remains open.
+Likewise, expressing arithmetic data as coefficients does not supply
+an efficient algorithm for finding those coefficients at an unfactored
+input.
+
+OpenAI ChatGPT in Pro mode was used substantively for mathematical
+reconstruction, proof challenges, exact computations, literature comparison
+and writing. Distinct AI workers reviewed mathematical and literature
+questions. This is internal AI-assisted checking, not external refereeing
+or formal Lean verification. No first, optimal or global-priority claim is made. The
+primary historical comparison with the full Shimabukuro 2011 article,
+and the more general ideal-theoretic overlap requiring the full Charpin
+paper, remain explicitly unresolved.
+
+\begin{thebibliography}{99}\small
+\bibitem{DH} S. Doty and A. Henke, Decomposition of tensor products of
+modular irreducibles for \(\mathrm{SL}_2\), \emph{Q. J. Math.} \textbf{56}
+(2005), 189--207. \arxiv{math/0205186}.
+\bibitem{DEH} S. Doty, K. Erdmann and A. Henke, Endomorphism rings of
+permutation modules over maximal Young subgroups, \emph{J. Algebra}
+\textbf{307} (2007), 377--396. \arxiv{math/0601134}.
+\bibitem{K} J. S. Kochhar, Endomorphism rings of some Young modules,
+\emph{Arch. Math.} \textbf{106} (2016), 5--14. \doi{10.1007/s00013-015-0854-2}.
+\bibitem{S} O. Shimabukuro, On structures of modular adjacency algebras
+of Johnson schemes, \emph{Discrete Math.} \textbf{311} (2011), 978--983.
+\doi{10.1016/j.disc.2011.02.030}.
+\bibitem{SY} O. Shimabukuro and M. Yoshikawa, Modular adjacency algebras
+of Grassmann graphs, \emph{Linear Algebra Appl.} \textbf{466} (2015),
+208--217. \doi{10.1016/j.laa.2014.10.013}.
+\bibitem{D} J. E. Ducey, L. Engelthaler, J. Gathje, B. Jones, I. Pfaff
+and J. Plute, Integer diagonal forms for subset intersection relations,
+\emph{Algebr. Comb.} \textbf{8} (2025), 29--57. \doi{10.5802/alco.406}.
+\bibitem{W} R. M. Wilson, A diagonal form for the incidence matrices of
+\(t\)-subsets vs.\ \(k\)-subsets, \emph{European J. Combin.} \textbf{11}
+(1990), 609--615. \doi{10.1016/S0195-6698(13)80046-7}.
+\bibitem{WW} R. M. Wilson and T. W. H. Wong, Diagonal forms of incidence
+matrices associated with \(t\)-uniform hypergraphs, \emph{European J.
+Combin.} \textbf{35} (2014), 490--508. \doi{10.1016/j.ejc.2013.06.032}.
+\bibitem{DS} J. E. Ducey and C. J. Sherwood, A representation-theoretic
+computation of the rank of \(1\)-intersection incidence matrices:
+\(2\)-subsets vs.\ \(n\)-subsets. \arxiv{2205.04660},
+\doi{10.1080/00927872.2025.2539431}.
+\bibitem{P} R. Peeters, On the \(p\)-ranks of the adjacency matrices of
+distance-regular graphs, \emph{J. Algebraic Combin.} \textbf{15}
+(2002), 127--149. \doi{10.1023/A:1013842904024}.
+\bibitem{FM} W. Fish and N. B. Mumba, Binary codes from graphs related
+to the Johnson graph \(\Gamma(n,k,k-1)\), \emph{J. Discrete Math.
+Sci. Cryptogr.} \textbf{26} (2023), 443--457.
+\doi{10.1080/09720529.2021.1981027}.
+\bibitem{FKM} W. Fish, J. D. Key and E. Mwambene, Codes from adjacency
+matrices of uniform subset graphs, \emph{Graphs Combin.} \textbf{34}
+(2018), 163--192. \doi{10.1007/s00373-017-1862-8}.
+\bibitem{Ch} P. Charpin, D\'efinition et caract\'erisation d'une dimension
+minimale pour les codes principaux nilpotents d'une alg\`ebre modulaire
+de \(p\)-groupe ab\'elien \'el\'ementaire, \emph{European J. Combin.}
+\textbf{10} (1989), 1--12. \doi{10.1016/S0195-6698(89)80027-7}.
+Full text not inspected.
+\end{thebibliography}
+\end{document}
