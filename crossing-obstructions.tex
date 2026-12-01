@@ -1,0 +1,1191 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Two-cut rank obstructions for crossing tensors on binary and odd cyclic groups},
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},
+ pdfsubject={Tensor rank and finite-group crossing decompositions}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Conv}{\operatorname{Conv}}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Lspace}{\mathcal L}
+\newcommand{\eps}{\varepsilon}
+\setlength{\headheight}{14pt}
+\pagestyle{plain}
+\renewcommand{\ttdefault}{\rmdefault}
+\title{Two-cut rank obstructions for crossing tensors\\
+on binary and odd cyclic groups}
+\author{\texttt{admin@cosmosgeek.org}\qquad
+\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study decompositions of a four-leg crossing tensor, charging each summand
+by the geometric mean of its two complete flattening ranks. Over any field of
+characteristic two, every finite decomposition into XOR-supported tensors
+invariant under simultaneous translation of the four binary labels has total
+cost at least \(m^{3/2}\), where \(m=2^k\).
+A complementary Boolean coefficient matrix controls both cuts of each
+summand; tensor powers remove the middle-layer polynomial loss.
+We extend the obstruction to bounded origin degree, subgroup invariance,
+and a common \(D\)-dimensional space of origin profiles. The last extension
+uses at most \(\lceil D\ln(2mD)\rceil\) common translations and admits
+arbitrary sparse value errors with an explicit \(O(e/\sqrt m)\) penalty.
+For odd cyclic labels \(m=p^b\) and arbitrary matrices over \(\F_{2^s}\),
+we prove a complementary tradeoff between a Fourier defect count \(B\) and
+matrix rank \(r\):
+\((2r+1)(1+B/L)\ge m/3+1\), where \(L=\ord_m(2^s)\).
+These quantities are exactly the opposite complete cut costs \(B\) and \(mr\).
+We give all proofs, small exact examples, and a costed scope statement.
+The results exclude specified tensor strategies; they give neither a faster
+factoring algorithm nor a lower bound for unrestricted factoring.
+\end{abstract}
+
+\section{The rank problem and the main statements}
+\label{sec:problem}
+
+Let \(G\) be a finite label set of size \(m\), and let \(F\) be a field.
+A four-leg tensor is a table \(T(x,u;b,y)\), with all four labels in \(G\).
+The two ranks used throughout this paper are
+\begin{equation}\label{eq:cuts}
+ \R(T)=\rk_F\bigl(T(x,u;b,y)\bigr)_{(x,y),(b,u)},\qquad
+ \C(T)=\rk_F\bigl(T(x,u;b,y)\bigr)_{(x,u),(b,y)}.
+\end{equation}
+Each matrix has \(m^2\) rows and \(m^2\) columns. A rank of one block,
+a projected matrix, or a coefficient table is not a substitute for either
+rank in \eqref{eq:cuts}. Set
+\begin{equation}\label{eq:crossing}
+ E(x,u;b,y)=\ind{x=b}\ind{u=y}.
+\end{equation}
+Both flattenings of \(E\) are identity matrices.
+For a finite decomposition \(E=\sum_i T_i\), its reconstruction cost is
+\begin{equation}\label{eq:price}
+ P(T_1,\ldots,T_N)=\sum_{i=1}^N\sqrt{\R(T_i)\C(T_i)}.
+\end{equation}
+The square roots and inequalities in this definition are ordinary real
+operations on nonnegative integer ranks; they are not operations in \(F\).
+
+This cost distinguishes a tensor with two economical cuts from two
+unrelated tensors, each economical on a different cut. It also charges
+the number of pieces. Section~\ref{sec:cost} proves a general conversion
+between \eqref{eq:price} and opposite-cut approximations to the same
+crossing at dyadic scales. This explains why the simultaneous rank
+information is useful in tensor construction, independently of any
+particular arithmetic application.
+
+\subsection{Binary labels}
+
+For Sections~\ref{sec:binary}--\ref{sec:edits}, take
+\(G=\F_2^k\), \(m=2^k\), \(k\ge0\), and let \(F\) be \emph{any} field of
+characteristic two, finite or infinite. Label addition takes place in
+\(G\), and tensor coefficients lie in \(F\).
+Every tensor supported on \(x+u=b+y\) can be written uniquely as
+\begin{equation}\label{eq:xor-general}
+ T_a(x,u;b,y)=\ind{x+u=b+y}\,a(x,g,z),
+ \quad g=x+y,\quad z=x+u.
+\end{equation}
+Indeed, \(u=x+z,\ y=x+g,\ b=x+g+z\).
+Simultaneously translating all four labels leaves \(g,z\) fixed and
+translates \(x\). Thus translation invariance is exactly independence
+of \(x\). Write \(T_f\) for an invariant table \(f(g,z)\).
+For the crossing, the table is
+\begin{equation}\label{eq:Epoly}
+ f_E(g,z)=\ind{g=z}=\prod_{j=1}^k(1+g_j+z_j).
+\end{equation}
+
+\begin{theorem}[All-size binary obstruction]\label{thm:binary}
+For every finite decomposition \(E=\sum_iT_{f_i}\) into invariant tensors
+of the form \eqref{eq:xor-general},
+\begin{equation}\label{eq:main-price}
+ \sum_i\sqrt{\R(T_{f_i})\C(T_{f_i})}\ge m^{3/2}.
+\end{equation}
+There is no restriction on the number of summands or their coefficient
+values. Moreover, for any invariant \(A=T_f\) and \(0\le h\le k\),
+\begin{equation}\label{eq:split}
+ \frac{\R(A)}{2^{k-h}}+
+ \frac{\C(E-A)}{2^h}\ge\binom kh.
+\end{equation}
+\end{theorem}
+
+The binomial coefficient on the right is an integer dimension, not its
+residue in \(F\). In particular, the midpoint price
+\(\max(\R(A),\C(E-A))\) is
+\(\Omega(m^{3/2}/\sqrt{k+1})\).
+Theorem~\ref{thm:binary} is a lower bound, not an assertion that equality
+is attainable. Its proof is in Section~\ref{sec:binary}.
+
+The later extensions quantify three distinct departures from invariance.
+Bounded degree and subgroup invariance permit a fixed common anchor
+(Proposition~\ref{prop:elementary-anchor}). A common space of origin
+profiles of dimension \(D\) permits a freely chosen common anchor with
+\begin{equation}\label{eq:Tdef}
+ T_D=\left\lceil D\ln(2mD)\right\rceil
+\end{equation}
+translations (Theorem~\ref{thm:common-anchor}). If a table differs in
+\(e\) supported entries from such a low-dimensional table, then, for
+\(t=\lfloor k/2\rfloor\),
+\begin{equation}\label{eq:edit-front}
+ \R(A)+\C(E-A)\ge
+ \frac{2^t\binom kt}{T_D}
+ -\frac{2^{\lceil k/2\rceil+1}}{m}\,e .
+\end{equation}
+The error count refers to triples \((x,g,z)\) in \eqref{eq:xor-general}.
+The factor of order \(\sqrt m\) multiplying \(e/m\) must be retained.
+
+\subsection{Odd cyclic labels}
+
+For the second main result, take \(G=\Z/m\Z\), \(m=p^b\), where \(p\)
+is an odd prime and \(b\ge1\). Let \(F=\F_{2^s}\), \(s\ge1\), and let
+\(M\) be an arbitrary \(m\)-by-\(m\) matrix over \(F\).
+Define
+\begin{equation}\label{eq:SM}
+ S_M(x,u;b',y)=
+ \ind{x+u=b'+y}\,
+ M_{(x-u)/2,\,(b'-y)/2},\qquad A=E-S_M.
+\end{equation}
+Here \(b'\) is a leg label, not the exponent \(b\) in \(p^b\).
+Every division by \(2\) in a subscript is in \(\Z/m\Z\), where \(2\)
+is invertible; none is division in the characteristic-two coefficient
+field. Fix an extension \(K/F\) containing a primitive \(m\)-th root
+\(\zeta\), and set
+\begin{equation}\label{eq:W}
+ W_M(c,\nu)=\sum_{z\in G}M_{c+z,c-z}\zeta^{-2\nu z},\quad
+ B=\#\{(c,\nu):W_M(c,\nu)\ne1\},\quad r=\rk_F M.
+\end{equation}
+
+\begin{theorem}[Odd cyclic obstruction]\label{thm:cyclic}
+For \eqref{eq:SM}--\eqref{eq:W}, put
+\[
+ L=\ord_m(2^s)
+ =\frac{\ord_m(2)}{\gcd(\ord_m(2),s)}.
+\]
+The complete ranks are exactly
+\begin{equation}\label{eq:cyclic-cost}
+ \R(A)=B,\qquad \C(E-A)=mr.
+\end{equation}
+They satisfy
+\begin{equation}\label{eq:cyclic-tradeoff}
+ (2r+1)\left(1+\frac BL\right)
+ \ge \frac{p-1}{2p}m+1\ge \frac m3+1.
+\end{equation}
+Consequently \(\max(B,mr)\ge m\sqrt{L/18}\).
+For fixed \(p\), let
+\(t_0=\ord_p(2)\), \(v=v_p(2^{t_0}-1)\), and \(c_p=t_0/p^v>0\).
+Then
+\begin{equation}\label{eq:cyclic-exponent}
+ \max(B,mr)\ge
+ \sqrt{\frac{c_p}{18}}\frac{m^{3/2}}{\sqrt{s}}.
+\end{equation}
+Thus \(s=m^{o(1)}\) implies a midpoint cost \(m^{3/2-o(1)}\).
+\end{theorem}
+
+There is no symmetry, sparsity, positivity, or rank assumption on \(M\).
+In fact \eqref{eq:SM} parametrizes all simultaneously translation-invariant
+tensors supported on the displayed odd cyclic conservation equation:
+in the coordinates \(((x+u)/2,(x-u)/2,(b'-y)/2)\), simultaneous
+translation changes only the first coordinate.
+The finite theorem allows any odd \(p\); the asymptotic assertion keeps
+\(p\) fixed. It is not an assertion for every odd label group or every
+coefficient-field size.
+
+\subsection{Proof roadmap}
+
+The binary proof identifies every block in each complete cut, proves an
+elementary convolution-rank bound from Boolean degree, and applies the
+same complementary coefficient matrix to both block families.
+Tensor powers then give the exact exponent in \eqref{eq:main-price}.
+For origin dependence we implement evaluation at one anchor by
+simultaneous translations and diagonal maps on a single leg.
+The low-dimensional case uses a maximum-density family of evaluation
+functionals. Sparse errors are controlled by averaging invertible
+convolution submatrices.
+The odd cyclic proof uses Fourier diagonalization only for the exact
+cut identity; Frobenius orbits, a difference of rank at most \(2r\), and an identity
+minor give the tradeoff. All of these proofs are provided below.
+
+\section{The binary coefficient coupling}\label{sec:binary}
+
+Every function on \(\F_2^n\) has a unique multilinear representation over
+\(F\). For example, evaluation in the basis
+\(\prod_{j\in S}x_j\), \(S\subseteq[n]\), is triangular on the subsets
+with diagonal one, hence invertible. We use ordinary total degree in
+this representation and write \(x_S=\prod_{j\in S}x_j\).
+For \(q:G\to F\), let
+\(\Conv(q)=(q(a+b))_{a,b\in G}\).
+
+\begin{lemma}[Convolution rank]\label{lem:degree}
+If \(q\ne0\) has Boolean degree \(j\), then
+\(\rk_F\Conv(q)\ge2^j\).
+\end{lemma}
+\begin{proof}
+Choose a degree-\(j\) monomial \(x_S\) with nonzero coefficient \(c_S\).
+Restrict both matrix indices to the coordinate subgroup supported on
+\(S\). The resulting principal matrix is convolution by
+\(q_S(u)=q(u,0)\), \(u\in\F_2^S\), on those \(j\) coordinates.
+The coefficient of its full monomial remains \(c_S\), so
+\(\sum_{a\in\F_2^j}q_S(a)=c_S\):
+every proper monomial occurs an even number of times in the sum.
+If \(\tau_a\) denotes translation, its convolution operator is
+\(Q=\sum_aq_S(a)\tau_a\).
+The translations commute and square to the identity. In characteristic
+two all cross terms cancel, giving
+\[
+ Q^2=\sum_aq_S(a)^2I
+     =\left(\sum_aq_S(a)\right)^2I=c_S^2I.
+\]
+It is invertible. The principal submatrix has order \(2^j\).
+\end{proof}
+
+This lemma includes \(j=0\). For \(q=x_S\) its bound is sharp:
+the convolution is the tensor product of \(|S|\) invertible
+two-by-two factors and \(k-|S|\) all-ones factors.
+We make no novelty claim for this isolated degree/rank statement;
+its modular group-algebra antecedents are discussed in
+Section~\ref{sec:prior}.
+
+\begin{lemma}[The two complete block decompositions]\label{lem:blocks}
+For an invariant table \(f(g,z)\),
+\begin{equation}\label{eq:blocks}
+ \R(T_f)=\sum_{g\in G}\rk\Conv(f(g,\cdot)),\qquad
+ \C(T_f)=\sum_{z\in G}\rk\Conv(f(\cdot,z)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the first cut, conservation implies \(x+y=b+u=g\).
+For fixed \(g\), use \(x,b\) as the free row and column labels.
+The entry is \(f(g,x+b+g)\); shifting the column by \(g\) gives the
+first convolution. There are exactly \(m\) such disjoint blocks.
+In the second cut, conservation gives \(x+u=b+y=z\).
+Its block entry is \(f(x+b+z,z)\), again a convolution after a column
+shift. Summing all block ranks gives \eqref{eq:blocks}.
+\end{proof}
+
+Write
+\[
+ f(g,z)=\sum_{S,U\subseteq[k]}a_{S,U}g_Sz_U.
+\]
+For \(0\le h\le k\), let \(H_h(f)\) have rows indexed by the
+\(h\)-subsets \(S\), columns indexed by the \((k-h)\)-subsets \(U\),
+and entries \(a_{S,U}\). Put \(d_h(f)=\rk_FH_h(f)\).
+
+\begin{lemma}[One coefficient matrix, two cuts]\label{lem:coupling}
+For every \(h\),
+\begin{equation}\label{eq:coupling}
+ \R(T_f)\ge2^{k-h}d_h(f),\qquad
+ \C(T_f)\ge2^h d_h(f).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each \((k-h)\)-subset \(U\), view the coefficient of \(z_U\)
+as a function of \(g\). Their span has dimension at least \(d_h(f)\):
+projecting their multilinear polynomials onto degree \(h\) gives
+the columns of \(H_h(f)\).
+If their joint support has size \(q\), evaluation embeds this span
+into \(F^q\), whence \(q\ge d_h(f)\).
+At each of these \(q\) values of \(g\), the polynomial \(f(g,\cdot)\)
+has degree at least \(k-h\). Lemma~\ref{lem:degree} gives rank at
+least \(2^{k-h}\) in its block, and Lemma~\ref{lem:blocks} sums
+the blocks. Interchanging \(g,z\) gives the other inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:binary}]
+In \eqref{eq:Epoly}, a term of total degree \(k\) selects one variable
+from each factor. Thus \(H_h(f_E)\) pairs each \(h\)-subset with its
+unique complement. It is a permutation matrix of rank \(\binom kh\).
+Linearity and rank subadditivity therefore give
+\(\sum_i d_h(f_i)\ge\binom kh\). By Lemma~\ref{lem:coupling},
+\begin{equation}\label{eq:middle-loss}
+ P\ge2^{k/2}\binom{k}{\lfloor k/2\rfloor}.
+\end{equation}
+Take the \(q\)-fold tensor power of this particular finite
+decomposition. After fixed index permutations it is an invariant
+XOR decomposition on \(\F_2^{kq}\). Ranks multiply under tensor
+products, so its price is exactly \(P^q\).
+Applying \eqref{eq:middle-loss},
+\[
+ P^q\ge2^{kq/2}\binom{kq}{\lfloor kq/2\rfloor}
+       \ge\frac{2^{3kq/2}}{kq+1}.
+\]
+Taking \(q\)-th roots and letting \(q\) tend to infinity proves
+\eqref{eq:main-price}. For \(k=0\) the same statement is the scalar
+bound \(P\ge1\).
+Finally
+\(d_h(f)+d_h(f_E-f)\ge\binom kh\).
+Apply the first inequality of \eqref{eq:coupling} to \(f\), and
+the second to \(f_E-f\), to obtain \eqref{eq:split}.
+\end{proof}
+
+\begin{corollary}[Other costs and aspect ratios]\label{cor:split}
+For an invariant decomposition,
+\[
+ \sum_i\min(\R(T_{f_i}),\C(T_{f_i}))
+ \ge 2^{\lfloor k/2\rfloor}\binom{k}{\lfloor k/2\rfloor}.
+\]
+For any real \(a>0\), the best invariant split satisfies
+\[
+ \min_A\max\{\R(A)/a,\ a\C(E-A)\}
+ \ge
+ \max_{0\le h\le k}
+ \frac{\binom kh}{a/2^{k-h}+1/(a2^h)}.
+\]
+\end{corollary}
+\begin{proof}
+For each summand, the minimum in the first formula is at least
+\(2^{\min(h,k-h)}d_h(f_i)\). Sum at \(h=\lfloor k/2\rfloor\).
+For the second formula, if the maximum is \(D\), substitute
+\(\R(A)\le aD\) and \(\C(E-A)\le D/a\) in \eqref{eq:split}.
+\end{proof}
+For \(N\) summands the first formula guarantees one summand with
+both ranks at least the displayed bound divided by \(N\).
+A conclusion with exponent \(3/2-o(1)\) for an individual summand
+requires \(N=m^{o(1)}\); a polynomial in \(m\) is not sufficient.
+The exact tensor-power amplification applies to the geometric price,
+not to a sum of minimum ranks.
+
+\section{Controlled dependence on the origin}\label{sec:origin}
+
+Let \(\tau_a\) simultaneously translate all four labels by \(a\in G\).
+It acts on \eqref{eq:xor-general} by \(x\mapsto x+a\) and preserves
+both ranks. Multiplication by any scalar function of \(x\) alone is
+a diagonal map on one leg, hence cannot increase either rank.
+These two facts are the entire rank mechanism behind the following
+anchoring arguments.
+
+\begin{proposition}[Degree and subgroup anchors]\label{prop:elementary-anchor}
+Suppose \(E=\sum_iT_{a_i}\) on the XOR support.
+If the degree of \(a_i(x,g,z)\) in \(x\) is at most a nonnegative
+integer \(e_i\), uniformly
+in \(g,z\), put \(B(k,e_i)=\sum_{j=0}^{\min(e_i,k)}\binom kj\). Then
+\begin{equation}\label{eq:degree-anchor}
+ \sum_iB(k,e_i)\sqrt{\R(T_{a_i})\C(T_{a_i})}\ge m^{3/2}.
+\end{equation}
+Alternatively, if the origin profile of the \(i\)-th piece is invariant
+under a subgroup \(U_i\le G\) of codimension \(u_i\), uniformly in
+\(g,z\), then
+\begin{equation}\label{eq:subgroup-anchor}
+ \sum_i2^{u_i}\sqrt{\R(T_{a_i})\C(T_{a_i})}\ge m^{3/2}.
+\end{equation}
+The subgroups can differ between pieces.
+\end{proposition}
+\begin{proof}
+Let \(\mathbf e_j\) be the \(j\)-th standard vector of \(G\), and
+put \(\Delta_j=1+\tau_{\mathbf e_j}\). The Boolean evaluation identity
+\[
+ a_i(0,g,z)=\sum_{S\subseteq[k]}x_S\Delta_Sa_i(x,g,z)
+\]
+follows by expanding translation from the point \(x\) back to zero,
+or by checking each multilinear monomial; here
+\(\Delta_S=\prod_{j\in S}\Delta_j\).
+Terms with \(|S|>e_i\)
+vanish. Expanding \(\Delta_S\) and grouping translations gives
+\[
+ a_i(0,g,z)=
+ \sum_{\substack{H\subseteq[k]\\|H|\le e_i}}
+ \left(\sum_{\substack{S\supseteq H\\|S|\le e_i}}x_S\right)
+ \tau_Ha_i(x,g,z).
+\]
+Here \(\tau_H=\tau_{\sum_{j\in H}\mathbf e_j}\).
+There are at most \(B(k,e_i)\) terms, each a translation followed by
+a single-leg diagonal. Both ranks of the anchored tensor are at most
+\(B(k,e_i)\) times the original rank.
+All pieces are evaluated at the same origin zero, so they still sum
+to \(E\). Theorem~\ref{thm:binary} proves \eqref{eq:degree-anchor}.
+
+For the subgroup statement, choose one representative \(a\) of each
+coset of \(U_i\). The operation
+\[
+ \sum_{a\in G/U_i}\ind{x\in a+U_i}\tau_a
+\]
+evaluates that piece at zero: on the indicated coset, \(x+a\in U_i\).
+It has \(2^{u_i}\) translation/diagonal terms and the same common
+anchor. Apply Theorem~\ref{thm:binary} again.
+\end{proof}
+
+A common degree \(e=o(k)\) gives \(B(k,e)=2^{o(k)}\), retaining a
+cost \(m^{3/2-o(1)}\). For \(e\le\rho k<k/2\), the elementary
+binomial bound \(B(k,e)\le2^{kH_2(\rho)}\) gives the more explicit
+exponent \(3/2-H_2(\rho)\), where
+\(H_2(\rho)=-\rho\log_2\rho-(1-\rho)\log_2(1-\rho)\).
+The subgroup must be fixed within a piece, not chosen separately
+for each \(g,z\). Its loss can be attained: for \(T=\ind{x\in U}E\),
+both ranks are \(m|U|\), whereas anchoring at zero gives both ranks
+\(m^2\).
+
+\begin{theorem}[Common low-dimensional anchor]\label{thm:common-anchor}
+Let \(W\subseteq F^G\) be a space of dimension \(D\ge1\) containing
+the constant function \(1\). There are an anchor \(a\in G\), shifts
+\(s_1,\ldots,s_{T_D}\in G\), and functions \(\alpha_j:G\to F\)
+such that
+\begin{equation}\label{eq:anchor-functional}
+ w(a)=\sum_{j=1}^{T_D}\alpha_j(x)w(x+s_j)
+ \quad\text{for every }w\in W,\ x\in G.
+\end{equation}
+In particular \(\sum_j\alpha_j(x)=1\).
+For tensors all of whose origin profiles lie in \(W\), this is one
+common anchoring operation and multiplies each complete cut rank by
+at most \(T_D\).
+If all pieces in a decomposition of \(E\) have their profiles in this
+same \(W\), then
+\begin{equation}\label{eq:common-price}
+ \sum_i\sqrt{\R(T_i)\C(T_i)}\ge m^{3/2}/T_D .
+\end{equation}
+For a split \(A\) with its profiles in \(W\),
+\begin{equation}\label{eq:common-split}
+ \R(A)+\C(E-A)\ge
+ \frac{2^{\lfloor k/2\rfloor}\binom{k}{\lfloor k/2\rfloor}}{T_D}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For \(x\in G\), let \(\lambda_x\in W^*\) be evaluation at \(x\).
+They are nonzero because \(1\in W\).
+Choose a nonzero subspace \(H\subseteq W^*\) maximizing
+\[
+ \rho=\frac{\#\{x:\lambda_x\in H\}}{\dim H},
+\]
+counting repeated evaluations with their multiplicities. Discard
+zero-ratio candidates. For every remaining candidate, replacement by
+the span of the evaluations it contains cannot decrease its ratio.
+It suffices to consider the finitely many such spans. A maximum therefore
+exists, even for infinite \(F\). Write \(h=\dim H\).
+The choice \(W^*\) shows \(\rho\ge m/D\).
+For every \(U\subsetneq H\) of dimension \(u\), maximality gives
+\(\#\{x:\lambda_x\in U\}\le\rho u\), so at least
+\(\rho(h-u)\ge m(h-u)/D\) evaluations lie in \(H\setminus U\).
+
+Choose \(T_D\) independent uniform shifts in \(G\). For a fixed \(x\),
+keep the sampled \(\lambda_{x+s_j}\) that lie in \(H\), and span them.
+If their present corank in \(H\) is \(c\), the conditional probability
+of decreasing it by one is at least \(c/D\). Its expected corank
+after \(T_D\) samples is at most
+\[
+ h(1-1/D)^{T_D}\le h e^{-T_D/D}\le \frac{h}{2mD}.
+\]
+For \(D=1\) the corank becomes zero at the first sample and the
+inequality has the same interpretation. An integer corank is nonzero
+with probability at most its expectation. A union bound over all
+\(m\) origins gives failure probability at most \(h/(2D)\le1/2\).
+Thus some one list of shifts spans \(H\) at every origin.
+
+Choose an actual evaluation \(\lambda_a\in H\).
+At each \(x\), express \(\lambda_a\) in the span of those shifted
+evaluations, using coefficient zero for discarded samples.
+This gives \eqref{eq:anchor-functional}.
+Applied to tensors, the operation is
+\(\sum_j \operatorname{diag}_x(\alpha_j)\tau_{s_j}\),
+which has the asserted rank bounds.
+Because it preserves \(1\), it preserves \(E\) and actual complements.
+Theorem~\ref{thm:binary} gives \eqref{eq:common-price}.
+For a split, apply \eqref{eq:split} at \(h=\lfloor k/2\rfloor\)
+and weaken both coefficients to \(2^{\lfloor k/2\rfloor}\);
+then divide the anchored rank bound by \(T_D\).
+\end{proof}
+
+The maximum-density argument is a representable-matroid argument;
+its known sampling antecedents are credited in Section~\ref{sec:prior}.
+The theorem is an existence result for an anchoring operation.
+It does not assert a polynomial algorithm to find the densest
+subspace from an implicit tensor description.
+
+\begin{example}[A prescribed anchor can fail]\label{ex:spike}
+Let \(W=\Span\{1,\ind{x=0}\}\) with \(m>1\).
+To impose \eqref{eq:anchor-functional} at the prescribed anchor \(a=0\),
+the spike requires, for every \(x\), at least one shift with \(x+s_j=0\).
+Hence all \(m\) different shifts are necessary.
+Dimension \(D=2\) alone does not give an \(O(\log m)\) prescribed
+anchor. The freely chosen anchor in Theorem~\ref{thm:common-anchor}
+and the use of one common \(W\) are essential.
+Anchoring separate pieces at unrelated origins need not preserve
+their sum.
+\end{example}
+
+\section{Sparse errors on the XOR support}\label{sec:edits}
+
+The origin-dimension theorem remains useful when its hypothesis holds
+only approximately. This requires a stability estimate for actual
+matrix entries, not just for polynomial coefficients.
+
+\begin{lemma}[Boolean distance]\label{lem:distance}
+A nonzero multilinear polynomial of degree at most \(d\) on
+\(\F_2^n\), with coefficients in \(F\), is nonzero at at least
+\(2^{n-d}\) points.
+\end{lemma}
+\begin{proof}
+Induct on \(n\). Write the polynomial as \(a+x_nb\).
+If \(b=0\), every nonzero value of \(a\) occurs twice and induction
+applies. If \(b\ne0\), its degree is at most \(d-1\).
+For each point where \(b\) is nonzero, the two values \(a\) and
+\(a+b\) cannot both vanish. Induction supplies at least
+\(2^{(n-1)-(d-1)}\) such points. The constant case starts the induction.
+\end{proof}
+
+\begin{lemma}[Edited convolution blocks]\label{lem:edit-block}
+Let \(q:G\to F\) have degree \(d\), and let \(0\le j\le d\le k\).
+If a matrix \(Q'\) differs
+from \(\Conv(q)\) in at most \(s_0\) entries, then
+\begin{equation}\label{eq:edit-block}
+ \rk Q'\ge2^j-\frac{2^j}{m}s_0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose \(j\) coordinates \(J\) in a nonzero degree-\(d\) monomial.
+The coefficient of the full \(J\)-monomial, as a polynomial in the
+remaining coordinates, is nonzero and has degree at most \(d-j\).
+By Lemma~\ref{lem:distance} it is nonzero at at least \(2^{k-d}\)
+offsets outside \(J\).
+Partition rows and columns of the convolution into cosets of the
+\(J\)-coordinate subgroup. Each pair of cosets is a \(2^j\)-square
+rectangle; its entries are a convolution after translating indices.
+For each good sum offset the restricted full coefficient is nonzero,
+so Lemma~\ref{lem:degree} makes that rectangle invertible.
+Each sum offset occurs in \(m/2^j\) row/column coset pairs.
+There are therefore at least
+\[
+ 2^{k-d}(m/2^j)=m^2/2^{d+j}
+\]
+disjoint good rectangles. One has at most
+\(s_0\,2^{d+j}/m^2\le s_0\,2^j/m\) edited entries.
+Changing one entry changes rank by at most one. Restrict \(Q'\) to
+that rectangle to prove \eqref{eq:edit-block}.
+\end{proof}
+
+\begin{theorem}[Robust split obstruction]\label{thm:robust}
+Let \(A=T_a\) be any XOR-supported tensor. Suppose \(a(x,g,z)\)
+differs in at most \(e\) triples from a table \(h(x,g,z)\).
+Let \(W\) be the span of all origin profiles of \(h\), together
+with \(1\), and let \(D=\dim W\).
+With \(t=\lfloor k/2\rfloor\) and \(T_D\) as in \eqref{eq:Tdef},
+\[
+ \R(A)+\C(E-A)\ge
+ \frac{2^t\binom kt}{T_D}
+ -\frac{2^{k-t}+2^t}{m}\,e.
+\]
+In particular \eqref{eq:edit-front} holds.
+\end{theorem}
+\begin{proof}
+First suppose \(h=f(g,z)\) is invariant.
+Put \(d_1=\rk H_t(f)\), \(d_2=\rk H_t(f_E-f)\).
+Then \(d_1+d_2\ge\binom kt\).
+The proof of Lemma~\ref{lem:coupling} selects at least \(d_1\)
+row-cut blocks of degree at least \(k-t\) in the comparison tensor.
+Apply Lemma~\ref{lem:edit-block} to each such block.
+The edits in those blocks total at most \(e\), so
+\[
+ \R(A)\ge2^{k-t}d_1-\frac{2^{k-t}}m e.
+\]
+The same argument in the opposite cut of the complement gives
+\[
+ \C(E-A)\ge2^td_2-\frac{2^t}m e.
+\]
+The complement has exactly the same supported edit set, with its
+sign changed. Since \(k-t\ge t\), adding these inequalities proves
+the invariant-comparison statement.
+Although the edited table need not be invariant, XOR support still
+makes both cuts block diagonal with the same respective keys.
+
+For general \(h\), use the one anchoring operation of
+Theorem~\ref{thm:common-anchor}, constructed from \(W\).
+Apply it to \(A,T_h\), and \(E-A\).
+It makes the comparison tensor invariant, preserves \(E\),
+and inflates each actual cut rank by at most \(T_D\).
+Translations permute supported triples and multiplication on one
+leg creates no new support. The anchored difference therefore has
+at most \(T_De\) nonzero entries.
+Apply the preceding bound and divide by \(T_D\).
+Finally \(2^{k-t}+2^t\le2^{\lceil k/2\rceil+1}\).
+\end{proof}
+
+The proof only needs characteristic two and the stated XOR support;
+it puts no restrictions on the edited values.
+For \(D=m^{o(1)}\), the positive term is \(m^{3/2-o(1)}\).
+It remains informative, for example, when \(e\) is sufficiently
+smaller than \(m^2/(D\,\mathrm{polylog}(m))\).
+We do not replace its error coefficient by \(O(1/m)\).
+At the block level, \(q=\ind{x=0}\) has degree \(k\) and its
+convolution is the identity of order \(m\). Erasing its \(m\)
+diagonal entries destroys rank \(m\), contradicting any universal
+block estimate of the form \(m-O(s_0/m)\).
+This identifies the invalid local shortcut; it is not a claim
+to have disproved every conceivable stronger global theorem.
+
+\section{The odd cyclic matrix tradeoff}\label{sec:cyclic}
+
+We prove Theorem~\ref{thm:cyclic} directly, with the fixed cuts
+\eqref{eq:cuts}. All groups in this section are \(\Z/m\Z\).
+The extension \(K\) used for Fourier analysis does not change the
+rank of a matrix already over \(F\).
+
+\subsection{Both complete costs}
+
+In the \(C\)-cut of \(S_M\), reindex the row \((x,u)\) as
+\[
+ c=(x+u)/2,\quad t=(x-u)/2,
+\]
+and reindex the column \((b',y)\) as
+\(c'=(b'+y)/2,\ t'=(b'-y)/2\).
+These are bijections, and the matrix becomes
+\(\ind{c=c'}M_{t,t'}=I_m\otimes M\).
+Thus \(\C(S_M)=mr\).
+
+In the \(R\)-cut, conservation is \(x-y=b'-u\).
+On the block with common value \(a\), write
+\((x,y)=(a+t,t)\) and \((b',u)=(a+v,v)\).
+The block is
+\[
+ F_a(t,v)=M_{(a+t-v)/2,\,(a-t+v)/2}.
+\]
+For the Fourier vector \(v\mapsto\zeta^{\nu v}\),
+put \(d=t-v=2z\). Direct substitution gives
+\[
+ \sum_vF_a(t,v)\zeta^{\nu v}
+ =\zeta^{\nu t}
+   \sum_zM_{a/2+z,a/2-z}\zeta^{-2\nu z}
+ =W_M(a/2,\nu)\zeta^{\nu t}.
+\]
+The Fourier vectors are a basis: their orthogonality sum is \(m\)
+when frequencies agree and zero otherwise, and \(m\) has image
+one in \(F\). The corresponding block of \(E-S_M\) is \(I-F_a\).
+Counting its nonzero eigenvalues with multiplicity over all blocks gives \(B\).
+This proves \eqref{eq:cyclic-cost} with all \(m\) blocks present.
+The construction \(S_M\) already has entries in \(F\); merely using
+a splitting field in this proof incurs no coefficient-field descent
+for that tensor.
+
+\subsection{Frobenius orbits and bad midpoints}
+
+Put \(h=m/p\), and for each \(c\in G\) let
+\[
+ e_c(z)=M_{c+z,c-z}-\ind{z=0},\qquad
+ \widehat e_c(\nu)=W_M(c,\nu)-1.
+\]
+Call \(c\) good if \(e_c(z+h)=e_c(z)\) for every \(z\).
+Let \(t_0'\) be the number of bad midpoints.
+Translation by \(h\) multiplies the \(\nu\)-th Fourier coefficient
+by \(\zeta^{2\nu h}\). Thus \(h\)-periodicity is equivalent, by
+Fourier inversion, to support only at frequencies divisible by \(p\).
+A bad midpoint has a nonzero coefficient at some unit frequency
+modulo \(p^b\).
+
+Since every coefficient of \(e_c\) lies in \(\F_{2^s}\),
+\[
+ \widehat e_c(\nu)^{2^s}=\widehat e_c(2^s\nu).
+\]
+At a unit frequency the orbit of frequencies under multiplication by
+\(2^s\) has length exactly \(L\).
+Every bad midpoint contributes at least \(L\) nonzero Fourier
+coefficients, and hence
+\begin{equation}\label{eq:bad}
+ t_0'\le B/L.
+\end{equation}
+The prime-power hypothesis is used here: a frequency not divisible
+by \(p\) is a unit modulo the whole label modulus.
+
+\subsection{An identity minor}
+
+Define
+\[
+ H_{xy}=M_{xy}+M_{x+h,y-h}.
+\]
+The second term is a row and column permutation of \(M\), so
+\(\rk H\le2r\).
+At a good midpoint \(c=(x+y)/2\), periodicity and characteristic
+two give
+\begin{equation}\label{eq:H}
+ H_{xy}=\ind{x=y}+\ind{x+h=y-h}.
+\end{equation}
+The graph joining positions differing by \(2h\) is the disjoint
+union of \(h\) cycles of length \(p\).
+Choose alternating vertices on each cycle, obtaining a set \(S\)
+of size
+\(\alpha=h(p-1)/2=(p-1)m/(2p)\)
+with no pair differing by \(2h\).
+Remove positions which are bad midpoints, leaving \(S'\) with
+\(|S'|\ge\alpha-t_0'\).
+All diagonal entries of \(H\) on \(S'\) equal one.
+By \eqref{eq:H}, an off-diagonal entry on \(S'\) can be nonzero
+only at a bad midpoint.
+
+Join two distinct vertices of \(S'\) when their midpoint is bad.
+For a fixed vertex \(x\) and a fixed bad midpoint \(c\), the only
+possible neighbor is \(2c-x\). This graph has maximum degree at
+most \(t_0'\). A greedy independent set has at least
+\(|S'|/(t_0'+1)\) vertices, and its principal submatrix in \(H\)
+is an identity matrix. If \(t_0'<\alpha\), this gives
+\[
+ 2r\ge\frac{\alpha-t_0'}{t_0'+1},
+ \quad\text{so}\quad
+ (2r+1)(t_0'+1)\ge\alpha+1.
+\]
+If \(t_0'\ge\alpha\), the last inequality is automatic.
+Substitution of \eqref{eq:bad} proves \eqref{eq:cyclic-tradeoff}.
+
+\subsection{The explicit exponent and its scope}
+
+Let \(D_0=\max(B,mr)\). Always \(D_0\ge m\):
+if \(r\ge1\) this is immediate, and if \(r=0\), then \(M=0\)
+and \(B=m^2\).
+Also \(1\le L\le\varphi(m)\le m\). Therefore
+\[
+ 2r+1\le3D_0/m,\qquad 1+B/L\le2D_0/L.
+\]
+The tradeoff yields
+\[
+ D_0^2\ge\frac{mL}{6}\left(\frac m3+1\right)
+ \ge\frac{m^2L}{18}.
+\]
+
+For completeness, write \(t_0=\ord_p(2)\) and
+\(v=v_p(2^{t_0}-1)\).
+For odd \(p\), binomial expansion gives
+\(v_p(A^p-1)=v_p(A-1)+1\) when \(A\equiv1\bmod p\);
+raising to an exponent coprime to \(p\) leaves that valuation
+unchanged. Any exponent with \(2^n\equiv1\bmod p\) is divisible
+by \(t_0\). Writing \(n=t_0p^eu\), \(p\nmid u\), now gives
+\(v_p(2^n-1)=v+e\). Consequently
+\[
+ \ord_{p^b}(2)=t_0p^{\max(0,b-v)}
+ \ge (t_0/p^v)m=c_pm .
+\]
+Divide by \(\gcd(\ord_m(2),s)\le s\) to obtain
+\(L\ge c_pm/s\), proving \eqref{eq:cyclic-exponent}.
+For \(p=3\), \(\ord_m(2)=2m/3\), and a convenient consequence is
+\[
+ \max(B,mr)\ge m^{3/2}/\sqrt{27s}.
+\]
+Using the exact \(L\) is stronger when its denominator gcd is
+smaller than \(s\).
+
+The hypothesis concerns the entries of \(M\) in this fixed chart.
+It does not follow merely from the existence of a binary realization
+after four extension-field changes of leg bases.
+Such changes may transport Frobenius nontrivially; they need not
+make this particular \(M\) entrywise binary.
+Also, a primitive \(p^b\)-th root over \(\F_2\) generally requires
+degree \(\Theta_p(m)\). If \(M\) itself uses that large field, the
+small-\(s\) conclusion is unavailable. This is distinct from the
+harmless use of a splitting field to prove the ranks of an already
+binary \(M\).
+
+\section{Examples and exact finite checks}\label{sec:examples}
+
+At \(k=1\), let \(A=T_{1+g}\). Then \(E-A=T_z\).
+The four ranks are
+\[
+ (\R(A),\C(A))=(1,4),\qquad
+ (\R(E-A),\C(E-A))=(4,1).
+\]
+Thus the midpoint price is \(1\), whereas the price of this
+two-piece reconstruction is \(4\).
+Every nonzero binary invariant one-bit table has geometric price
+at least \(2\), and \(E\) itself has price \(4\); consequently the
+minimum total price at this size over binary coefficients is \(4\).
+This shows both why a cheap small midpoint is insufficient and why
+\eqref{eq:main-price} is not claimed to be sharp.
+
+For \(k=2\), the following are ranks of the literal complete
+sixteen-by-sixteen cuts:
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Table or supported tensor & \(\R\) & \(\C\)\\
+\hline
+\(f(g,z)=1\) & 4 & 4\\
+\(f(g,z)=g_0\) & 2 & 8\\
+\(f(g,z)=g_0z_1+g_1z_0\) & 6 & 6\\
+\(E\) & 16 & 16\\
+\(\ind{x_0=0}E\) & 8 & 8\\
+\(\ind{x=0}E\) & 4 & 4\\
+\hline
+\end{tabular}
+\end{center}
+For instance, the row blocks of \(g_0\) are two nonzero constant
+convolutions, whereas its four column blocks have rank two.
+The last two rows also exhibit the subgroup anchoring losses.
+The exact binary invariant midpoint minimum is \(4\).
+One attaining split is
+\[
+ f=(1+g_0)(1+g_1+z_1),\qquad
+ f_E-f=z_0(1+g_1+z_1),
+\]
+with rank pairs \((4,16)\) and \((16,4)\).
+
+For the odd cyclic theorem, at \(m=3\), \(s=1\), \(L=2\),
+the matrices \(M=0,I,J\) have respectively
+\[
+ (r,B)=(0,9),(3,0),(1,6).
+\]
+Here \(J\) is the all-ones matrix. Another useful example is
+\[
+ M=\begin{pmatrix}1&1&0\\1&1&0\\0&0&0\end{pmatrix}.
+\]
+It has \(r=1\), and \(W_M-1\) is nonzero at exactly one phase
+point, so \(B=1\). The opposite cut costs are \(1\) and \(3\).
+This finite example is consistent with the explicit constant in
+Theorem~\ref{thm:cyclic}; it does not define an efficient growing
+family for cyclic labels \(3^b\).
+
+The accompanying standard-library script
+\texttt{crossing-obstruction-checks.py} forms full cut matrices and
+performs exact elimination. Its default run verifies the displayed
+binary witnesses, all \(16\) invariant binary one-bit tables, and
+all \(512\) binary three-by-three matrices in the odd cyclic chart.
+The latter uses explicit \(\F_4=\F_2[X]/(X^2+X+1)\) arithmetic
+and checks both equalities in \eqref{eq:cyclic-cost}.
+Its optional \texttt{--exhaustive} mode checks all \(65{,}536\)
+invariant binary two-bit tables, including every inequality in
+\eqref{eq:coupling}, and the midpoint minimum \(4\).
+These checks were obtained independently of the proof derivation.
+They check conventions and small cases; the all-parameter proofs
+are Sections~\ref{sec:binary}--\ref{sec:cyclic}.
+
+\section{Complete reconstruction costs and the factoring boundary}
+\label{sec:cost}
+
+\subsection{A general dyadic interface}
+
+The following elementary interface applies over any field, without
+support or translation hypotheses.
+Let \(\Lspace\) be a linear space of four-leg tensors containing \(E\).
+Put \(d=m^2\), \(b_0=\lceil\log_2d\rceil+1\), and define
+\[
+ P_{\Lspace}=\inf_{\substack{E=\sum_iF_i\\F_i\in\Lspace}}
+                    \sum_i\sqrt{\R(F_i)\C(F_i)},\qquad
+ D_{\Lspace}=\max_{-b_0\le j\le b_0}
+       \min_{A\in\Lspace}
+       \max\{\R(A)/2^j,\ 2^j\C(E-A)\}.
+\]
+The inner minima exist because rank pairs take finitely many values.
+
+\begin{proposition}[Dyadic reconstruction]\label{prop:dyadic}
+\begin{equation}\label{eq:dyadic}
+ D_{\Lspace}\le P_{\Lspace}
+ \le\frac3{\sqrt2}(2b_0)D_{\Lspace}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Fix a decomposition and a scale \(a>0\), omitting zero pieces.
+Let \(A\) be the sum of pieces with
+\(\sqrt{\R(F_i)/\C(F_i)}\le a\).
+Rank subadditivity gives
+\(\R(A)\le aP\) and \(\C(E-A)\le P/a\).
+Infimizing proves the first inequality.
+
+For the converse, choose a minimizing \(A_j\) independently at
+each grid point. Choosing either \(0\) or \(E\) shows
+\(D_{\Lspace}\le d\). At \(j=-b_0\), the row rank is less than
+one, so \(A_{-b_0}=0\); similarly \(A_{b_0}=E\).
+The differences \(F_j=A_{j+1}-A_j\), for
+\(-b_0\le j<b_0\), telescope to \(E\).
+With \(a=2^j\),
+\[
+ \R(F_j)\le3aD_{\Lspace},\qquad
+ \C(F_j)\le\C(E-A_{j+1})+\C(E-A_j)
+              \le\frac{3D_{\Lspace}}{2a}.
+\]
+Each difference costs at most \(3D_{\Lspace}/\sqrt2\).
+There are \(2b_0\) differences.
+\end{proof}
+
+Different scales may use unrelated minimizing tensors, but each
+scale uses one actual \(A\) and its complement \(E-A\).
+The column estimate uses the \emph{difference of complements};
+combining unrelated same-scale row and column certificates is invalid.
+On the invariant binary space,
+\(P_{\Lspace}\ge m^{3/2}\), so some grid scale costs
+\(m^{3/2}/O(\log m)\).
+Equation~\eqref{eq:split} already gives a direct midpoint bound.
+
+\subsection{Finite seeds and actual construction}
+
+For a finite decomposition \(E=\sum_{i=1}^N T_i\) into nonzero
+binary invariant tensors on \(m=2^k\) labels, \(k\ge1\), define
+\[
+ w=\max_i\bigl(\lceil\log_2\R(T_i)\rceil+
+                    \lceil\log_2\C(T_i)\rceil\bigr),\qquad
+ Q_{\mathrm{seed}}=\frac{w+2\lceil\log_2N\rceil}{4k}.
+\]
+The two selector-word costs are included in this definition.
+Theorem~\ref{thm:binary} gives
+\[
+ 2^{3k/2}\le P\le N2^{w/2},
+ \qquad w+2\lceil\log_2N\rceil\ge3k.
+\]
+Hence
+\begin{equation}\label{eq:seed}
+ Q_{\mathrm{seed}}\ge3/4>1/\sqrt2.
+\end{equation}
+Any proposed compiler requiring a strict seed score below
+\(1/\sqrt2\) is therefore excluded throughout this class,
+at every finite size. This is an algebraic exclusion of the stated
+score condition; no unproved compiler is used to prove it.
+
+A concrete family covered by Theorem~\ref{thm:binary} is the
+four-feature matrix-product construction in \cite{fourfeature}.
+Its local factors depend only on the parity-conserving pair
+\((g,z)\); extracting any polynomial coefficient preserves that
+support and simultaneous translation invariance.
+The theorem is therefore independent of auxiliary matrix dimension,
+position dependence, or the length of a finite screen, as long as
+those two structural hypotheses are retained.
+
+There is also a genuine discovery cost.
+If \(\Lspace\) is supplied by \(h\) explicit dense basis tables over
+a fixed finite field \(\F_q\), exhaustive search of its \(q^h\)
+coefficient choices, forming both full matrices and eliminating,
+costs
+\[
+ O\!\left(q^h\bigl(hd^2+d^3+\log(d+1)\bigr)\right)
+\]
+field operations. Constructing the chosen differences and both
+rank factorizations costs an additional
+\(O(\log(d+1)(hd^2+d^3))\).
+These bounds start after the basis tables have been generated.
+For a growing field, field representation and bit costs must also
+be supplied. Cheap entry queries or compact formal coefficients
+do not remove table generation, search, or elimination.
+
+\subsection{Scope relative to the original arithmetic objective}
+
+The motivating goal is to factor general composite integers, especially
+generic balanced semiprimes \(N=pq\), from their binary representations
+alone, with a meaningful
+advantage over the appropriate established baseline.
+The primes are not supplied, and no smoothness, closeness, leaked-bit,
+or special-form promise is assumed.
+The present paper proves no such algorithm.
+
+In the original tensor record, the fixed external frame has logical
+capacity \(\log_2m=K-O(\log K)\) in its physical parameter \(K\).
+Its admissible space contains the actual complete coefficient tensors
+on those same four external maps. A favorable construction would
+need both opposite-cut costs at all required scales, with one fixed
+strict exponent below \(\sqrt2\), and a costed uniform construction.
+The full admissible space has not been shown to satisfy the XOR
+hypotheses of this paper. Our obstruction must therefore not be
+promoted to an obstruction for that entire frame.
+A different programmable chart with
+\(K=O((\log m)^2/\log\log m)\) has a different physical capacity;
+the two parameterizations cannot be exchanged.
+
+Even favorable tensor ranks would leave input construction,
+coefficient discovery, rank factorizations, repeated-seed selectors,
+contraction, exact arithmetic, zero tests, and factor recovery to be
+charged. The arithmetic coefficient-to-factor reductions preserved
+in the research record specify recovery \emph{given} certain
+composite-index coefficients. They do not compute those coefficients
+within an improved factoring bound.
+The lower bounds here also say nothing about unrestricted classical
+or quantum factoring algorithms.
+
+\section{Closest primary results and priority limits}\label{sec:prior}
+
+\paragraph{One-function uncertainty versus the coupled theorem.}
+Goldstein--Guralnick--Isaacs \cite[Theorem B]{ggi} prove, over any field
+and transitive finite \(G\)-set \(X\),
+\(|\supp v|\dim(FGv)\ge|X|\).
+Borello--Willems--Zini \cite[Theorem 2.4]{bwz} give the group-algebra
+form \(|\supp f|\rk\Conv(f)\ge|G|\).
+Chen--Fan--Luo \cite[Theorems 3.12 and 3.17, Corollary 3.18]{cfl}
+give sharper arbitrary-field inequalities involving the translate
+span and support stabilizer.
+These are relevant convolution antecedents.
+Our proof instead couples two different complete block families
+through one complementary coefficient matrix and then takes tensor
+powers of the whole decomposition.
+
+The complementary-subset permutation minor is itself a familiar
+linear-algebra pattern. For a recent explicit occurrence, see
+Guruswami--Ren--Tang \cite[Lemma 1.3; formal Lemmas 3.10 and 4.3]{grt}
+on equal-union pseudo-moment matrices. Their result concerns
+minimum-rank hardness in a supplied matrix space, rather than
+the two complete cuts here. We claim no novelty for the
+permutation-minor device in isolation.
+
+For a concrete distinction, decompose the binary endpoint as
+\(f_1=1\), \(f_2=1+\ind{g=z}\).
+Each block of \(f_1\) has rank one.
+Each block of \(f_2\) has support of size \(m-1\).
+The basic support-product inequality alone only forces rank at least
+two for those blocks, producing a lower estimate \(3m\) for total
+price, below \(m^{3/2}\) when \(m\ge16\).
+The actual \(f_2\) blocks are permutation-equivalent to \(I+J\),
+which is invertible because \((I+J)^2=I\).
+This is an insufficiency test for that numerical support bound,
+not a counterexample to any cited theorem.
+
+\paragraph{The degree lemma and the inaccessible coding source.}
+Charpin's 1989 paper \cite{charpin} studies minimum dimensions of
+principal ideals in modular elementary abelian group algebras.
+The coefficient/degree correspondence
+\[
+ F[\F_2^k]\cong F[u_1,\ldots,u_k]/(u_1^2,\ldots,u_k^2)
+\]
+places Lemma~\ref{lem:degree} in precisely this area.
+The full Charpin article was not accessible for this assessment;
+its exact theorem numbering, field scope, and equality cases have
+not been verified. We therefore claim no novelty for that lemma.
+The unresolved bibliographic question does not constitute either
+a proof or a disproof of priority for the coupled four-leg statement.
+Our elementary proof supplies the needed result without depending
+on an unread theorem.
+
+\paragraph{Origin sampling.}
+Soto's work on uniformly dense matroids \cite{soto} supplies a close
+antecedent for the closure-density sampling step.
+The 2010 preprint was available in full; its checked Lemma 3.1
+bounds the chance of
+greedy rank increase; its Section 4 uses the principal sequence
+of uniformly dense minors.
+The maximum-density restriction in Theorem~\ref{thm:common-anchor}
+uses that established mechanism.
+Its specific deduction here is a single list of translations that
+works at every origin, followed by one-leg diagonals controlling
+both cuts and preserving the crossing.
+The published version's stronger indexed sampling lemma was located,
+but its complete proof was not obtained; no result here depends on it.
+
+\paragraph{Cyclic Fourier structure.}
+Evra--Kowalski--Lubotzky \cite[Proposition 2.6]{ekl} explicitly relate
+finite-field cyclotomic factors to multiplicative orders.
+Their proposition is stated for prime length; the prime-power order
+calculation needed here was proved above.
+Borello--Sol\'e \cite[Proposition 2]{bs} prove the support-product
+uncertainty inequality for the finite-field Fourier transform.
+The additional step in Theorem~\ref{thm:cyclic} is the midpoint
+difference of rank at most \(2r\) and its identity minor, which
+relates phase defects to the ordinary rank of an arbitrary matrix.
+Fourier diagonalization and Frobenius orbits themselves are not
+claimed as new.
+
+\paragraph{Cyclic matrices in Weil representations are a different result.}
+The cyclic \emph{label group} in Theorem~\ref{thm:cyclic} should
+not be confused with a matrix whose module has one invariant factor.
+Di Martino--Zalesski \cite[Lemmas 3.2(1) and 5.2(1)]{dmz}
+already prove the pertinent cyclicity of Singer elements in
+cross-characteristic Weil representations, including coefficient
+characteristic two. More explicitly, let \(Z\) be the matrix of
+a norm-one generator in the dimension-\(m=3^b\) construction over
+\(\F_4\), normalized by \(Z^{m+1}=I\). Once its cyclicity is known,
+its minimal polynomial has degree \(m\) and divides \(X^{m+1}-1\).
+The quotient is linear over \(\F_4\); its root must be \(1\),
+since \(\gcd(m+1,|\F_4^\times|)=1\). Thus the minimal polynomial is
+\(h(X)=(X^{m+1}-1)/(X-1)\).
+On the cyclic module \(\F_4[X]/(h)\), multiplication by \(P\)
+has a kernel of dimension \(\deg\gcd(P,h)\), giving
+\(\rk P(Z)=m-\deg\gcd(P,h)\).
+Repeated factors are counted.
+For \(m=3\), \(h=(X+1)^3\), and \(P=1,X+1,(X+1)^2,h\)
+give ranks \(3,2,1,0\).
+That useful computational formula is not a new generic cyclicity
+theorem, and it does not supply the unrestricted-matrix defect
+tradeoff proved here.
+
+\paragraph{What is and is not settled.}
+The bounded primary comparison found no verified statement supplying
+the complete coupled results of this manuscript.
+This is not an exhaustive priority determination.
+In particular, inaccessible full text remains an attribution
+limitation, and no claim of firstness, best constants, or optimality
+is made. The surviving mathematical claims are the exact statements
+proved in this paper, under their stated chart and field hypotheses.
+
+\section*{AI assistance}
+ChatGPT Pro was used for proof development and revision, comparison with
+primary literature, construction of the finite verifier, and manuscript
+preparation. The proof checks were internal. The results have not been
+externally refereed or formally verified.
+\begin{thebibliography}{10}
+
+\bibitem{ggi}
+D. Goldstein, R. M. Guralnick, and I. M. Isaacs,
+\emph{Inequalities for finite group permutation modules},
+Trans. Amer. Math. Soc. \textbf{357} (2005), 4017--4042.
+Author preprint: \url{https://arxiv.org/abs/math/0310169}.
+
+\bibitem{bwz}
+M. Borello, W. Willems, and G. Zini,
+\emph{On ideals in group algebras: an uncertainty principle and the Schur product},
+Forum Math. \textbf{34} (2022), 1345--1354.
+\url{https://doi.org/10.1515/forum-2022-0064}.
+Full author text: \url{https://web.math.ovgu.de/willems/papers/uncertainty.pdf}.
+
+\bibitem{cfl}
+B. Chen, Y. Fan, and G. Luo,
+\emph{Sharp Uncertainty Principle for Transitive \(G\)-Sets over
+Arbitrary Fields and Finite Groups},
+arXiv:2211.11204v3, 16 November 2025.
+\url{https://arxiv.org/abs/2211.11204v3}.
+
+\bibitem{charpin}
+P. Charpin,
+\emph{D\'efinition et caract\'erisation d'une dimension minimale pour
+les codes principaux nilpotents d'une alg\`ebre modulaire de
+\(p\)-groupe ab\'elien \'el\'ementaire},
+European J. Combin. \textbf{10} (1989), 1--12.
+\url{https://doi.org/10.1016/S0195-6698(89)80027-7}.
+Full text not inspected; see Section~\ref{sec:prior}.
+
+\bibitem{soto}
+J. A. Soto,
+\emph{Matroid Secretary Problem in the Random-Assignment Model},
+SIAM J. Comput. \textbf{42} (2013), 178--211.
+\url{https://doi.org/10.1137/110852061}.
+Version available in full: \url{https://arxiv.org/abs/1007.2152v1}
+(2010); Lemma 3.1 and Section 4 were checked.
+
+\bibitem{ekl}
+S. Evra, E. Kowalski, and A. Lubotzky,
+\emph{Good cyclic codes and the uncertainty principle},
+L'Enseignement Math. \textbf{63} (2017), 305--332.
+\url{https://doi.org/10.4171/LEM/63-3/4-4}.
+Author preprint: \url{https://arxiv.org/abs/1703.01080}.
+
+\bibitem{bs}
+M. Borello and P. Sol\'e,
+\emph{The uncertainty principle over finite fields},
+Discrete Math. \textbf{345} (2022), article 112670.
+Author preprint: \url{https://arxiv.org/abs/2007.04159}.
+
+\bibitem{dmz}
+L. Di Martino and A. E. Zalesski,
+\emph{Almost cyclic elements in Weil representations of finite classical groups},
+Comm. Algebra \textbf{46} (2018), 2767--2810.
+\url{https://doi.org/10.1080/00927872.2018.1435787}.
+Full primary preprint: \url{https://arxiv.org/abs/1612.02216}.
+
+\bibitem{fourfeature}
+\texttt{1337isnot1337},
+\emph{Four-feature matrix-product crossing identities},
+research note in the \emph{integer-factoring} repository,
+version accessed 2 December 2026.
+\url{https://github.com/1337isnot1337/integer-factoring/blob/main/research/four-feature-parity-crossings.md}.
+This is a project research note, not cited as external refereeing.
+
+\bibitem{grt}
+V. Guruswami, X. Ren, and S. Tang,
+\emph{Strong Inapproximability for a Promise Rank Problem},
+APPROX/RANDOM 2026, LIPIcs \textbf{392}, article 19.
+\url{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2026.19}.
+Full primary version: \url{https://arxiv.org/abs/2605.11545}.
+
+\end{thebibliography}
+\end{document}
