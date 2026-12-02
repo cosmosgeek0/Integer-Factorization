@@ -4,6 +4,10 @@
 
 [Manuscript](middle-johnson-rank-release.pdf) · [Editable LaTeX](middle-johnson-rank-release.tex) · [Exact finite checks](middle-johnson-rank-checks.py)
 
-**Two-cut rank obstructions for crossing tensors on binary and odd cyclic groups.** For binary labels, the paper proves a lower bound on the sum of the geometric means of two matrix ranks over every translation-invariant XOR decomposition. For odd prime-power labels it relates the number of Fourier defects to the rank of the matrix defining the crossing. These results exclude a family of proposed constructions for factoring.
+**Two-cut rank obstructions for crossing tensors on binary and cyclic groups.** For binary labels, the paper proves a lower bound on the sum of the geometric means of two matrix ranks over every translation-invariant XOR decomposition. For odd prime-power labels it relates the number of Fourier defects to the rank of the matrix defining the crossing. A further theorem bounds both complete cuts when even cyclic kernels have a common period. These results exclude a family of proposed constructions for factoring.
 
 [Manuscript](crossing-obstructions.pdf) · [Editable LaTeX](crossing-obstructions.tex) · [Exact finite checks](crossing-obstruction-checks.py)
+
+**Constructive rank certificates for affine matrix pencils.** A deterministic algorithm finds a base-field point and a lower bound valid over every field extension. For a pencil in $s$ parameters its reported rank is at most $(s+1)^2$ times the certified lower bound. The paper also gives applications to paired tensor ranks. [PDF](affine-minrank.pdf) · [LaTeX](affine-minrank.tex) · [Finite checks](affine-minrank-checks.py).
+
+**Factoring reductions for parity coefficients of unary theta series.** The paper recovers the factors of a semiprime from specified parity coefficients at the same composite index. It bounds the number of queries and the additional computation. The cost of evaluating the requested coefficients remains open. [PDF](factoring-arithmetic.pdf) · [LaTeX](factoring-arithmetic.tex) · [Finite checks](factoring-arithmetic-check.py).

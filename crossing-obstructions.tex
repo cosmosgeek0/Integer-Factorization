@@ -4,11 +4,10 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{microtype}
-
 \usepackage[hidelinks,breaklinks=true]{hyperref}
-\hypersetup{pdftitle={Two-cut rank obstructions for crossing tensors on binary and odd cyclic groups},
+\hypersetup{pdftitle={Two-cut rank obstructions for crossing tensors on binary and cyclic groups},
  pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},
- pdfsubject={Tensor rank and finite-group crossing decompositions}}
+ pdfsubject={Tensor rank and cyclic group crossing decompositions}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -31,12 +30,23 @@
 \newcommand{\eps}{\varepsilon}
 \setlength{\headheight}{14pt}
 \pagestyle{plain}
-\renewcommand{\ttdefault}{\rmdefault}
 \title{Two-cut rank obstructions for crossing tensors\\
-on binary and odd cyclic groups}
+on binary and cyclic groups}
 \author{\texttt{admin@cosmosgeek.org}\qquad
 \texttt{b321014@iiit-bh.ac.in}}
 \date{2 December 2026}
+\setlength{\emergencystretch}{4em}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
+\renewcommand{\ttdefault}{\rmdefault}
+\ifdefined\XeTeXversion
+  \suppressfontnotfounderror=1
+  \font\listfont="Menlo" at 7.8pt
+  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.8pt\fi
+  \suppressfontnotfounderror=0
+  \ifx\listfont\nullfont\else
+    \makeatletter\def\verbatim@font{\listfont}\makeatother
+  \fi
+\fi
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -56,6 +66,11 @@ we prove a complementary tradeoff between a Fourier defect count \(B\) and
 matrix rank \(r\):
 \((2r+1)(1+B/L)\ge m/3+1\), where \(L=\ord_m(2^s)\).
 These quantities are exactly the opposite complete cut costs \(B\) and \(mr\).
+For cyclic labels of order \(m=2^b\), we allow each shift block to have
+an independently chosen kernel with common translation period \(d\mid m\).
+The opposite complete costs satisfy
+\(\max(R,C)\ge m^{3/2}/\sqrt{32d}\); additional periods on the
+opposite bank, or separate coordinate periods, give stronger bounds.
 We give all proofs, small exact examples, and a costed scope statement.
 The results exclude specified tensor strategies; they give neither a faster
 factoring algorithm nor a lower bound for unrestricted factoring.
@@ -208,6 +223,27 @@ The finite theorem allows any odd \(p\); the asymptotic assertion keeps
 \(p\) fixed. It is not an assertion for every odd label group or every
 coefficient-field size.
 
+\subsection{Even cyclic labels and periodic kernels}
+
+Section~\ref{sec:even} treats cyclic labels of order \(m=2^b\) over
+any characteristic-two field, with no division by two in the labels.
+The shift blocks \(F_a\) may differ arbitrarily with \(a\), and may
+depend on both of their positions. Their only initial restriction is
+\(F_a(u+d,v+d)=F_a(u,v)\), for one common divisor \(d\mid m\).
+Theorem~\ref{thm:even} charges all shift blocks and all opposite
+total-sum blocks, giving
+\[
+ \max\{\R(A),\C(E-A)\}\ge \frac{m^{3/2}}{\sqrt{32d}}.
+\]
+Thus fully translation-invariant cyclic tensors, for which \(d=1\),
+have an \(\Omega(m^{3/2})\) midpoint obstruction. A growing period
+has the explicit cost shown in the denominator. Propositions
+\ref{prop:two-periods} and~\ref{prop:separate-periods} record two
+additional hypotheses that strengthen the conclusion.
+Proposition~\ref{prop:abelian-two} treats fully invariant kernels
+on finite abelian \(2\)-groups and separates the bounds obtained
+from their cyclic and elementary abelian subgroups.
+
 \subsection{Proof roadmap}
 
 The binary proof identifies every block in each complete cut, proves an
@@ -222,6 +258,11 @@ convolution submatrices.
 The odd cyclic proof uses Fourier diagonalization only for the exact
 cut identity; Frobenius orbits, a difference of rank at most \(2r\), and an identity
 minor give the tradeoff. All of these proofs are provided below.
+For even cyclic labels, nilpotence of translation makes every
+sufficiently low-rank block invariant under a half-period shift.
+An opposite shift cancels all such blocks. We then sum an identity-minor
+bound over every complementary block. This argument uses the
+characteristic-two repeated-root structure directly.
 
 \section{The binary coefficient coupling}\label{sec:binary}
 
@@ -785,6 +826,295 @@ small-\(s\) conclusion is unavailable. This is distinct from the
 harmless use of a splitting field to prove the ranks of an already
 binary \(M\).
 
+\section{Periodic even cyclic kernels}\label{sec:even}
+
+Throughout this section \(G=\Z/m\Z\), \(m=2^b\) with \(b\ge0\),
+and \(F\) is any field of characteristic two. All subscripts and
+translations are in \(G\). For each \(a\in G\), let
+\(F_a=(F_a(u,v))_{u,v\in G}\) be an arbitrary matrix over \(F\).
+Define the four-leg tensor
+\begin{equation}\label{eq:even-tensor}
+ A_F(x,u;b',y)=\ind{x+u=b'+y}\,F_{x-y}(y,u)
+\end{equation}
+and the complementary matrices
+\begin{equation}\label{eq:even-blocks}
+ K_c(u,v)=\ind{u=v}+F_{c-u-v}(u,v),\qquad
+ R_F=\sum_{a\in G}\rk F_a,\quad C_F=\sum_{c\in G}\rk K_c.
+\end{equation}
+The matrices for different keys \(a\) may be chosen independently.
+The two sums in \eqref{eq:even-blocks} include every key.
+
+\begin{lemma}[The two complete block families]\label{lem:even-cuts}
+For \eqref{eq:even-tensor}, the fixed physical cuts satisfy
+\[
+ \R(A_F)=R_F,\qquad \C(E-A_F)=C_F.
+\]
+Moreover, \(R_F+C_F\ge m\).
+\end{lemma}
+\begin{proof}
+For the first cut, reindex the row as
+\((x,y)=(a+u,u)\) and the column as
+\((b',u')=(a'+v,v)\). Conservation says \(a=a'\), and
+the resulting block is \(F_a(u,v)\).
+For the second cut, write
+\((x,u)=(c-u,u)\) and \((b',y)=(c'-v,v)\).
+Conservation says \(c=c'\), and the block of \(E-A_F\) is
+\(\ind{u=v}+F_{c-u-v}(v,u)=K_c^{\mathrm T}(u,v)\).
+Both changes of indices are bijections. Block diagonal rank
+additivity and invariance under transposition give the equalities.
+Finally,
+\(F_a(0,0)+K_a(0,0)=1\) for every \(a\).
+At least one of these two matrices is nonzero for each key,
+so summing their rank lower bounds proves the last assertion.
+\end{proof}
+
+\begin{theorem}[A common period in one bank]\label{thm:even}
+Suppose \(d\mid m\), \(d\ge1\), and
+\begin{equation}\label{eq:even-period}
+ F_a(u+d,v+d)=F_a(u,v)\quad(a,u,v\in G).
+\end{equation}
+Put \(L=m/d\). If \(L\ge4\), let \(t\) be the number of keys
+\(a\) for which
+\begin{equation}\label{eq:even-antishift}
+ F_a(u+m/4,v-m/4)=F_a(u,v)\quad(u,v\in G)
+\end{equation}
+fails. Then
+\begin{equation}\label{eq:even-exact}
+ R_F\ge (L/2+1)t,\qquad
+ C_F\ge\frac{m(m-t)}{4(t+1)}.
+\end{equation}
+For every \(d\mid m\), including \(L=1,2\),
+\begin{equation}\label{eq:even-max}
+ \max(R_F,C_F)\ge \frac{m\sqrt L}{\sqrt{32}}
+ =\frac{m^{3/2}}{\sqrt{32d}}.
+\end{equation}
+In particular, \(R_F,C_F\le m^\tau\) implies
+\(d\ge m^{3-2\tau}/32\).
+\end{theorem}
+\begin{proof}
+Assume first that \(L\ge4\). Let \(P_d\) translate the coordinates
+of \(F^G\) by \(d\). Equation~\eqref{eq:even-period} says that
+\(F_a\) commutes with \(P_d\), so its image is invariant under
+\(N=P_d-I\). In characteristic two,
+\[
+ N^L=P_d^L-I=0,
+\]
+because \(L\) is a power of two. A nilpotent operator on an
+\(r_a\)-dimensional space has its \(r_a\)-th power zero.
+Consequently, if \(r_a=\rk F_a\le L/2\), then
+\[
+ (P_{m/2}-I)F_a=N^{L/2}F_a=0.
+\]
+Thus shifting the row coordinate by \(m/2\) preserves \(F_a\).
+Simultaneous translation by \(m/4\) also preserves it, since
+\(m/4\) is a multiple of \(d\). Combining these two invariances
+gives \eqref{eq:even-antishift}. Every key where that identity
+fails therefore has rank at least \(L/2+1\), proving the first
+inequality in \eqref{eq:even-exact}.
+
+Write \(\mathcal B\) for this set of \(t\) exceptional keys and set
+\(h=m/4\). For each \(c\), form
+\[
+ H_c(u,v)=K_c(u,v)+K_c(u+h,v-h).
+\]
+The second summand is a row and column permutation of \(K_c\),
+so \(\rk H_c\le2\rk K_c\). Its key \(c-u-v\) is unchanged
+by this opposite shift. Whenever that key is outside \(\mathcal B\),
+the two error terms cancel and
+\begin{equation}\label{eq:even-good-entry}
+ H_c(u,v)=\ind{u=v}+\ind{u+m/2=v}.
+\end{equation}
+
+Choose a set \(W\) containing exactly one member of each pair
+\(\{u,u+m/2\}\), so \(|W|=m/2\). On \(W\times W\),
+the second indicator in \eqref{eq:even-good-entry} vanishes.
+Remove the \(b_c\) vertices \(u\in W\) for which
+\(c-2u\in\mathcal B\); all remaining diagonal entries are one.
+On the remaining vertices join distinct \(u,v\) whenever
+\(c-u-v\in\mathcal B\). For each fixed \(u\) and exceptional
+key \(a\), only \(v=c-a-u\) can be a neighbor. This undirected
+graph has maximum degree at most \(t\), so greedy deletion of
+closed neighborhoods produces an independent set of size at least
+\((m/2-b_c)/(t+1)\). Its principal submatrix in \(H_c\) is the
+identity, even when the original matrices are nonsymmetric.
+It follows that
+\[
+ 2\rk K_c\ge\frac{m/2-b_c}{t+1}.
+\]
+For each \(u\in W\) and \(a\in\mathcal B\) there is exactly one
+\(c=a+2u\). Counting these pairs gives
+\(\sum_cb_c=mt/2\); injectivity of multiplication by two is
+neither needed nor true in general. Summing the last rank bound
+proves the second inequality in \eqref{eq:even-exact}.
+
+If \(t=0\), then \(C_F\ge m^2/4\ge m\sqrt L/4\).
+If \(t\ge m/2\), then
+\(R_F\ge mL/4\ge m\sqrt L/2\).
+For \(1\le t<m/2\), the exact bounds give
+\[
+ R_F\ge Lt/2,\qquad C_F\ge m^2/(16t),\qquad
+ R_FC_F\ge m^2L/32.
+\]
+These cases imply \eqref{eq:even-max}. For \(L=1,2\),
+Lemma~\ref{lem:even-cuts} instead gives
+\(\max(R_F,C_F)\ge m/2\ge m\sqrt{L/32}\).
+Finally square \eqref{eq:even-max} and rearrange to obtain
+the necessary lower bound on \(d\).
+\end{proof}
+
+The case \(d=1\) permits arbitrary circulants at every key.
+For larger \(d\), arbitrary dependence on the residue of the origin
+modulo \(d\) is allowed. No periodicity has been assumed for the
+opposite blocks \(K_c\). At the exponent \(\tau=\sqrt2-\eps\),
+Theorem~\ref{thm:even} requires
+\(d\ge m^{3-2\sqrt2+2\eps}/32\).
+This conclusion concerns the support and period in
+\eqref{eq:even-tensor}--\eqref{eq:even-period}; it does not apply
+to unrestricted four-leg tensors.
+
+\begin{corollary}[Total reconstruction cost]\label{cor:even-price}
+Every finite decomposition \(E=\sum_iA_{F^{(i)}}\) in which all
+blocks satisfy \eqref{eq:even-period} for the same \(d\mid m\) obeys
+\[
+ \sum_i\sqrt{\R(A_{F^{(i)}})\C(A_{F^{(i)}})}
+ \ge\frac{m^{3/2}}{\sqrt{32d}}.
+\]
+\end{corollary}
+\begin{proof}
+Let \(A\) be the sum of those pieces whose row rank is at most
+their column rank. The space of tensors satisfying the support and
+period hypotheses is linear, so \(A\) satisfies them as well.
+Rank subadditivity bounds both \(\R(A)\) and \(\C(E-A)\) by
+the displayed total price. Apply Theorem~\ref{thm:even}.
+\end{proof}
+
+\begin{proposition}[Periods in both complete banks]\label{prop:two-periods}
+In addition to \eqref{eq:even-period}, suppose \(e\mid m\) and
+\(K_c(u+e,v+e)=K_c(u,v)\) for all \(c,u,v\).
+Set \(h=\max(d,e)\) and \(D_0=\min(m,2h)\). Then
+\begin{equation}\label{eq:two-periods}
+ R_F+C_F\ge m^2/D_0.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since \(d,e\) are powers of two, \(h\) is a multiple of both.
+Comparing the two expressions for \(K_c(u+h,v+h)\) yields
+\[
+ F_{a-2h}(u,v)=F_a(u,v)\quad(a,u,v\in G).
+\]
+Thus the matrices have period \(D_0=\gcd(m,2h)\) in their key.
+Restrict both \(K_c\) and \(F_c\) to the coordinate set
+\(W_0=\{0,D_0,2D_0,\ldots,m-D_0\}\).
+For \(u,v\in W_0\), the keys \(c-u-v\) and \(c\) differ by
+a multiple of \(D_0\), and hence
+\[
+ K_c|_{W_0\times W_0}+F_c|_{W_0\times W_0}=I_{m/D_0}.
+\]
+Rank subadditivity gives \(\rk K_c+\rk F_c\ge m/D_0\).
+Summing over \(c\) proves \eqref{eq:two-periods}.
+\end{proof}
+
+\begin{proposition}[Separate coordinate periods]\label{prop:separate-periods}
+Suppose every \(F_a\) is separately periodic by \(d\) in each
+coordinate. Then
+\begin{equation}\label{eq:separate-periods}
+ C_F\ge\frac m2\bigl(m-\gcd(m,2d)\bigr).
+\end{equation}
+The separate periodicity hypothesis follows from
+\eqref{eq:even-period} if every nonzero \(F_a\) has rank one.
+\end{proposition}
+\begin{proof}
+Separate periodicity cancels every error term in
+\(K_c(u,v)+K_c(u+d,v-d)\). The resulting matrix is
+\(I+P_{2d}\), up to the convention for the direction of a shift.
+The permutation \(P_{2d}\) has \(\gcd(m,2d)\) cycles, and its
+fixed subspace consists of vectors constant on each cycle.
+In characteristic two,
+\(\rk(I+P_{2d})=m-\gcd(m,2d)\). Therefore
+\(2\rk K_c\ge m-\gcd(m,2d)\), proving the bound after summation.
+
+For the last assertion, write a nonzero rank-one block as
+\(ab^{\mathrm T}\). Its common translation invariance implies
+\(P_da=\lambda a\) and \(P_db=\lambda^{-1}b\), for a nonzero
+\(\lambda\in F\). Since \(P_d^L=I\), we have \(\lambda^L=1\).
+The polynomial \(X^L-1=(X-1)^L\) has only the root one in a
+characteristic-two field, so both vectors are individually periodic.
+Zero blocks satisfy this property as well.
+\end{proof}
+
+\subsection{Finite abelian 2-groups and restriction}
+
+The block identities in Lemma~\ref{lem:even-cuts} make sense on any
+finite abelian group, with the same tensor formula and the same
+two fixed physical cuts. In the next proposition the kernels are
+fully invariant: \(F_a(u+g,v+g)=F_a(u,v)\) for every \(g\in G\).
+Equivalently \(F_a(u,v)=f_a(u-v)\).
+
+\begin{proposition}\label{prop:abelian-two}
+Let \(G\) be a finite abelian \(2\)-group of order \(m\) and
+exponent \(L\ge4\), and let the coefficients lie in any
+characteristic-two field. For fully invariant kernels,
+\begin{equation}\label{eq:abelian-exponent}
+ \max(R_F,C_F)\ge m\sqrt{L/32}.
+\end{equation}
+Also let \(H=G[2]=\{g:2g=0\}\), \(|H|=h=2^k\). Then
+\begin{equation}\label{eq:abelian-two-torsion}
+ R_F+C_F\ge \frac mh\,2^{\lfloor k/2\rfloor}
+                         \binom{k}{\lfloor k/2\rfloor}.
+\end{equation}
+More generally, every uniform lower bound for \(R_F+C_F\) on an
+invariant subgroup chart \(S\le G\) is multiplied by \(|G|/|S|\)
+when applied by restriction to the full \(G\)-chart.
+\end{proposition}
+\begin{proof}
+Choose an element \(g\) of order \(L\).
+Translation by \(g\) is unipotent of exponent at most \(L\).
+Exactly as in Theorem~\ref{thm:even}, a block of rank at most
+\(L/2\) is invariant under a row shift by \(Lg/2\), and therefore
+under the opposite shift \((Lg/4,-Lg/4)\).
+The element \(Lg/2\) is a nonzero involution, so a transversal of
+its pairs has size \(m/2\). For each exceptional key \(a\),
+the possible neighbor is again the single vertex \(c-a-u\).
+The proof gives the two bounds in \eqref{eq:even-exact}, with
+this \(L\), without any cyclicity assumption on the whole group.
+The same three cases in \(t\) prove \eqref{eq:abelian-exponent}.
+
+For the restriction assertion, fix a coset \(a_0+S\), retain
+the row keys \(a\) and complementary keys \(c\) in that coset,
+and restrict their position indices \(u,v\) to \(S\).
+Subtracting \(a_0\) from both keys produces exactly an invariant
+\(S\)-chart with its paired identity, since \(c-u-v\in a_0+S\).
+The rank of each retained submatrix is at most its full block rank.
+Different key cosets use disjoint sets of blocks in both banks,
+so their lower bounds add.
+
+Apply this with \(S=H\). Relative to a fixed coset representative
+\(a_0\), write \(q_g=f_{a_0+g}|_H\) for \(g\in H\), and set
+\(f(g,z)=q_g(z+g)\) on \(H\times H\).
+Its row convolutions are \(q_g\) with a column translation,
+and its complementary column convolutions are precisely the
+restricted \(K_c\), again up to column translations.
+The endpoint is \(\ind{g=z}\).
+Equation~\eqref{eq:split}, with \(t=\lfloor k/2\rfloor\), gives
+\(R+C\ge2^t\binom kt\) on each such chart.
+Summing over the \(m/h\) cosets proves
+\eqref{eq:abelian-two-torsion}.
+\end{proof}
+
+These restrictions provide separate lower bounds. Their gains cannot
+be multiplied by counting overlapping submatrices as independent
+blocks. Nor can the Boolean degree argument be transferred to an
+abelian \(2\)-group by writing each cyclic coordinate in binary.
+For example, on \(\Z/4\Z\times\Z/4\Z\), encode \((x,y)\) as
+\(4x+y\), and let \(q\) be the indicator of
+\[
+ \{0,3,6,7,9,10,12,13\}.
+\]
+The four-bit Boolean degree of this table is two, but its actual
+group convolution matrix has rank three over \(\F_2\).
+The binary-label degree bound would incorrectly give four.
+The checker verifies both values using these literal conventions.
+
 \section{Examples and exact finite checks}\label{sec:examples}
 
 At \(k=1\), let \(A=T_{1+g}\). Then \(E-A=T_z\).
@@ -843,6 +1173,37 @@ This finite example is consistent with the explicit constant in
 Theorem~\ref{thm:cyclic}; it does not define an efficient growing
 family for cyclic labels \(3^b\).
 
+For the even cyclic chart, put \(F_0=J_m\), the all-ones matrix,
+and \(F_a=0\) for \(a\ne0\). Every row block has period one.
+Here \(R_F=1\), while \(K_c\) is the identity plus the
+reflection \(u\mapsto c-u\). For even \(m\), this reflection
+has two fixed points when \(c\) is even and none when \(c\)
+is odd. Each two-cycle contributes rank one to its sum with the
+identity, and a fixed point contributes zero. Consequently
+\[
+ C_F=m(m-1)/2.
+\]
+Thus the small rank of one complete bank can coexist with a
+quadratic cost in the other.
+
+A different example at \(m=4\) has \(R_F=C_F=4\). Set
+\[
+ F_0=F_1=
+ \begin{pmatrix}
+ 1&0&1&0\\0&1&0&1\\1&0&1&0\\0&1&0&1
+ \end{pmatrix},\qquad F_2=F_3=0.
+\]
+The two nonzero row blocks have rank two and period one.
+Writing \(v_0=(1,0,1,0)^{\mathrm T}\) and
+\(v_1=(0,1,0,1)^{\mathrm T}\), the complementary blocks are
+\(K_0=K_1=v_1v_1^{\mathrm T}\) and
+\(K_2=K_3=v_0v_0^{\mathrm T}\).
+They have rank one and common period two, but not period one.
+In this case \(t=0\), and the lower bound
+\(C_F\ge m^2/4\) in \eqref{eq:even-exact} is attained.
+This example also shows why a period for the opposite bank is
+an additional hypothesis in Proposition~\ref{prop:two-periods}.
+
 The accompanying standard-library script
 \texttt{crossing-obstruction-checks.py} forms full cut matrices and
 performs exact elimination. Its default run verifies the displayed
@@ -850,12 +1211,20 @@ binary witnesses, all \(16\) invariant binary one-bit tables, and
 all \(512\) binary three-by-three matrices in the odd cyclic chart.
 The latter uses explicit \(\F_4=\F_2[X]/(X^2+X+1)\) arithmetic
 and checks both equalities in \eqref{eq:cyclic-cost}.
+For even cyclic labels, seeded examples over both \(\F_2\)
+and \(\F_4\) test common periods, periods in both banks, separate
+periods, the rank-one implication, and the literal full-cut identities.
+The script also checks the displayed even cyclic examples and the
+\(\Z/4\Z\times\Z/4\Z\) degree counterexample.
 Its optional \texttt{--exhaustive} mode checks all \(65{,}536\)
 invariant binary two-bit tables, including every inequality in
 \eqref{eq:coupling}, and the midpoint minimum \(4\).
-These checks were obtained independently of the proof derivation.
+The same mode enumerates all \(65{,}536\) binary collections of
+four circulant blocks at cyclic order four and checks
+\eqref{eq:even-exact}, with finite midpoint minimum \(4\).
+Literal full matrices check the block conventions independently.
 They check conventions and small cases; the all-parameter proofs
-are Sections~\ref{sec:binary}--\ref{sec:cyclic}.
+are Sections~\ref{sec:binary}--\ref{sec:even}.
 
 \section{Complete reconstruction costs and the factoring boundary}
 \label{sec:cost}
@@ -1099,6 +1468,22 @@ That useful computational formula is not a new generic cyclicity
 theorem, and it does not supply the unrestricted-matrix defect
 tradeoff proved here.
 
+\paragraph{Even cyclic blocks and repeated roots.}
+The block decomposition under partial transposition has an established
+antecedent in Chru\'sci\'nski--Kossakowski's circulant quantum states
+\cite[Theorem 2 and equations (55), (60)--(64)]{ck}.
+Their complex positive-operator setting is different from the
+characteristic-two complementary rank problem here; the elementary
+block identity is rederived in Lemma~\ref{lem:even-cuts}.
+The repeated-root structure of modular cyclic codes is classical;
+van Lint \cite[Sections I--III]{vanlint} gives explicit constructions
+and the multiplicity interpretation through Hasse derivatives.
+We claim no novelty for translation nilpotence, the cyclic module
+description, or the greedy graph bound. The specific coupling in
+Theorem~\ref{thm:even} uses a period defect in one complete bank to
+produce identity minors throughout the other bank, with the period
+parameter retained in the final cost.
+
 \paragraph{What is and is not settled.}
 The bounded primary comparison found no verified statement supplying
 the complete coupled results of this manuscript.
@@ -1109,10 +1494,11 @@ is made. The surviving mathematical claims are the exact statements
 proved in this paper, under their stated chart and field hypotheses.
 
 \section*{AI assistance}
-ChatGPT Pro was used for proof development and revision, comparison with
-primary literature, construction of the finite verifier, and manuscript
-preparation. The proof checks were internal. The results have not been
-externally refereed or formally verified.
+ChatGPT Pro assisted with proof development and revision, comparison
+with primary literature, finite verification and preparation of this
+manuscript. The review was internal. Independent specialist review
+and assessment of priority remain open.
+
 \begin{thebibliography}{10}
 
 \bibitem{ggi}
@@ -1171,6 +1557,21 @@ L. Di Martino and A. E. Zalesski,
 Comm. Algebra \textbf{46} (2018), 2767--2810.
 \url{https://doi.org/10.1080/00927872.2018.1435787}.
 Full primary preprint: \url{https://arxiv.org/abs/1612.02216}.
+
+\bibitem{ck}
+D. Chru\'sci\'nski and A. Kossakowski,
+\emph{Circulant states with positive partial transpose},
+Phys. Rev. A \textbf{76} (2007), article 032308.
+\url{https://doi.org/10.1103/PhysRevA.76.032308}.
+Full primary preprint, titled \emph{On circulant states with positive
+partial transpose}: \url{https://arxiv.org/abs/0705.3534v3}.
+
+\bibitem{vanlint}
+J. H. van Lint,
+\emph{Repeated-root cyclic codes},
+IEEE Trans. Inform. Theory \textbf{37} (1991), 343--345.
+\url{https://doi.org/10.1109/18.75250}.
+Full published text: \url{https://pure.tue.nl/ws/files/2368525/593510.pdf}.
 
 \bibitem{fourfeature}
 \texttt{1337isnot1337},

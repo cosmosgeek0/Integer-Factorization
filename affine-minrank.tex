@@ -1,0 +1,909 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Constructive rank certificates for affine matrix pencils},
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},
+ pdfsubject={Rank certificates for affine matrix pencils}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\setlength{\headheight}{14pt}
+\pagestyle{plain}
+\title{Constructive rank certificates for affine matrix pencils\\
+\large Extension-uniform bounds and two-cut reconstruction}
+\author{\texttt{admin@cosmosgeek.org}\qquad\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026}
+\setlength{\emergencystretch}{4em}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
+\renewcommand{\ttdefault}{\rmdefault}
+\ifdefined\XeTeXversion
+  \suppressfontnotfounderror=1
+  \font\listfont="Menlo" at 7.8pt
+  \ifx\listfont\nullfont\font\listfont="Latin Modern Mono" at 7.8pt\fi
+  \suppressfontnotfounderror=0
+  \ifx\listfont\nullfont\else
+    \makeatletter\def\verbatim@font{\listfont}\makeatother
+  \fi
+\fi
+\begin{document}
+\maketitle
+\begin{abstract}
+Given an explicit affine pencil of rectangular matrices
+\(M(\lambda)=M_0+\sum_{i=1}^s\lambda_iM_i\) over a field \(F\),
+we construct a point \(\lambda_*\in F^s\) and an integer certificate \(k\)
+such that, for every field extension \(E/F\),
+\[
+ k\le\min_{\lambda\in E^s}\rk_E M(\lambda)
+ \le\rk_F M(\lambda_*)\le(s+1)^2k.
+\]
+The deterministic algorithm uses polynomially many field operations and zero tests.
+Its certificates consist of small inconsistent linear systems separated by nested
+row annihilators. Their lower bound follows from triangular test matrices, even
+though the nonzero diagonal entries may depend on the extension-field point.
+We distinguish this algorithmic result from an elementary linear-factor descent
+available when an extension witness is already supplied.
+For two complete tensor flattenings, block-diagonal pencils and dyadic
+telescoping give a \(9(s+1)^2/(2\sqrt2)\)-approximation to the minimum
+sum of geometric-mean cut ranks, without a logarithmic approximation loss.
+A concrete application treats supplied low-parameter families of norm-shell
+phase symbols: we give their exact cyclic-polynomial rank calculation, including
+repeated factors, credit the existing Weil cyclicity theorem, and charge both
+physical cut costs. All arguments are included. No coefficient-evaluation oracle,
+factoring speedup, exact general MinRank algorithm, or field-independent bit model
+is assumed.
+\end{abstract}
+
+\section{Problem, guarantee, and contribution}
+\label{sec:intro}
+
+Let \(F\) be a field and let \(M_0,\ldots,M_s\in F^{p\times q}\)
+be explicitly supplied, with \(p,q,s\) nonnegative integers. Define
+\begin{equation}\label{eq:pencil}
+ M(\lambda)=M_0+\sum_{i=1}^s\lambda_iM_i,
+ \qquad
+ \mu_E(M)=\min_{\lambda\in E^s}\rk_E M(\lambda)
+ \quad(E/F\text{ a field extension}).
+\end{equation}
+The minimum exists because the possible ranks form a nonempty finite set of
+integers. The affine problem permits a zero matrix; it is different from finding
+the minimum rank among \emph{nonzero} matrices in a linear space.
+
+Rank minimization arises when one can choose a matrix subject to exact linear
+constraints. Exact general minimization is difficult even for simple entry
+patterns \cite{bfs}. Here the parameter count is useful in a different way:
+a low-dimensional affine description permits a coarse but unconditional
+approximation, together with a checkable lower bound. The guarantee applies to
+every input and does not require a random matrix ensemble, a numerical
+conditioning assumption, a large field, or an already known low-rank point.
+
+\begin{theorem}[Constructive affine rank certificate]\label{thm:main}
+There is a deterministic algorithm which, on input \eqref{eq:pencil}, returns
+\(\lambda_*\in F^s\), an integer \(k\ge0\), and finite certificates such that
+for every extension \(E/F\),
+\begin{equation}\label{eq:main}
+ k\le\mu_E(M)\le\rk_F M(\lambda_*)\le(s+1)^2 k.
+\end{equation}
+For \(p+q>0\), a direct implementation uses
+\(O((s+1)^2(p+q)^4)\) field operations and zero tests and polynomial storage.
+Empty matrices are handled directly. If \(s=0\), the returned lower bound is
+the exact rank. If \(k=0\), the returned matrix is zero.
+\end{theorem}
+
+All constants in rank inequalities are ordinary real or integer quantities,
+not elements of the coefficient field. The same returned \(k\) works
+simultaneously for all extensions; the algorithm does not construct an
+extension or minimize over one. Redundant directions may first be eliminated
+by linear algebra on their vectorizations. If their span has dimension \(d<s\),
+the factor becomes \((d+1)^2\), and the reduced parameter vector can be mapped
+back to the original coordinates.
+
+The loss can be uninformative when \((s+1)^2\) exceeds the ambient rank scale.
+The useful regime is a matrix order much larger than the affine parameter count,
+or an application in which a polynomial parameter factor preserves an exponent.
+The theorem makes no optimality claim for its approximation factor.
+
+The proof has three parts. Linear inconsistency gives a certificate supported
+on at most \(s+1\) entries. Removing the column images occurring in that
+certificate costs at most \((s+1)^2\) row dimensions. Successive certificates
+then form a triangular rank witness at every parameter point. Section~\ref{sec:cost}
+specifies the computational model; Sections~\ref{sec:multi}--\ref{sec:tensors}
+apply the algorithm to several ranks with shared variables; Section~\ref{sec:norm}
+gives a structured finite-field application with a complete proof.
+
+\section{The certificate and the algorithm}
+\label{sec:algorithm}
+
+Vectors on the left of a matrix are row covectors. We write \(uM_iv\) for
+their evaluation, with \(u\in F^{1\times p}\) and \(v\in F^{q\times1}\).
+Let \(e_1,\ldots,e_q\) denote the standard column vectors.
+
+\begin{lemma}[Small inconsistency certificate]\label{lem:linear}
+Let \(\ell_\alpha(\lambda)=c_{\alpha0}+\sum_{i=1}^s
+c_{\alpha i}\lambda_i\) be a finite family of affine linear forms over \(F\).
+If their common zero set in \(F^s\) is empty, there are at most \(s+1\)
+of them and scalars \(\gamma_\alpha\in F\) such that
+\begin{equation}\label{eq:identity}
+ \sum_\alpha\gamma_\alpha\ell_\alpha(\lambda)=1
+\end{equation}
+as a formal affine identity. The forms and coefficients can be found by
+Gaussian elimination. The same system is inconsistent over every extension
+of \(F\).
+\end{lemma}
+\begin{proof}
+Write the equations as \(C\lambda=-c_0\). Inconsistency means that the
+augmented matrix has larger rank than \(C\), so a linear combination of its
+rows is \((0,\ldots,0,1)\), after rescaling. Choose independent rows
+spanning this combination. The augmented row rank is at most \(s+1\),
+which proves the support bound. Identity \eqref{eq:identity} remains an
+identity after any field extension, so its selected forms cannot all vanish.
+Conversely, a consistent linear system over \(F\) has a solution in \(F\)
+by elimination; extension points are not needed for linear feasibility.
+\end{proof}
+
+The algorithm maintains nested row spaces
+\[
+ U_0\supset U_1\supset\cdots\subseteq F^{1\times p},
+ \qquad U_0=F^{1\times p}.
+\]
+At stage \(h\), choose a basis of \(U_h\) and impose all equations
+\begin{equation}\label{eq:stage}
+ uM(\lambda)e_j=0
+ \quad(u\text{ in that basis},\ 1\le j\le q).
+\end{equation}
+If they are consistent, choose a solution \(\lambda_*\in F^s\) and stop.
+Otherwise use Lemma~\ref{lem:linear} to record a block
+\begin{equation}\label{eq:block}
+ \mathcal B_h=\{(u_{h,a},e_{j_{h,a}},\gamma_{h,a}):1\le a\le t_h\},
+ \quad t_h\le s+1,
+ \qquad
+ \sum_{a=1}^{t_h}\gamma_{h,a}u_{h,a}M(\lambda)e_{j_{h,a}}=1.
+\end{equation}
+Set
+\begin{equation}\label{eq:restriction}
+ U_{h+1}=\{u\in U_h:uM_i e_{j_{h,a}}=0
+      \text{ for }0\le i\le s,\ 1\le a\le t_h\}.
+\end{equation}
+Repeated selected columns impose the same equations and can be retained once.
+All bases and vectors are kept in their original coordinates.
+
+\begin{lemma}[Progress and cost in dimension]\label{lem:progress}
+Every failed stage strictly decreases \(\dim U_h\), and
+\[
+ \dim U_h-\dim U_{h+1}\le(s+1)t_h\le(s+1)^2.
+\]
+Thus at most \(p\) stages fail and the algorithm terminates.
+\end{lemma}
+\begin{proof}
+There are at most \((s+1)t_h\) additional homogeneous linear equations
+in \eqref{eq:restriction}. If none decreased the row space, every
+\(u_{h,a}M_i e_{j_{h,a}}\) would be zero, for every \(i,a\), contradicting
+the constant term of \eqref{eq:block}. When the row space is zero,
+\eqref{eq:stage} is vacuous and is consistent.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}: rank guarantees]
+Let \(k\) be the number of failed stages. Fix \emph{any} extension \(E/F\)
+and any \(\lambda\in E^s\). For each \(h<k\), identity \eqref{eq:block}
+gives at least one pair \((u_h,v_h)\) in that block for which
+\(u_hM(\lambda)v_h\ne0\). The choice may depend on \(\lambda\).
+If \(h>g\), then \(u_h\in U_h\subseteq U_{g+1}\), so
+\(u_hM_i v_g=0\) for every \(i\), by \eqref{eq:restriction}.
+Consequently the \(k\times k\) matrix
+\[
+ \bigl(u_hM(\lambda)v_g\bigr)_{0\le h,g<k}
+\]
+is upper triangular with nonzero diagonal. It has rank \(k\) and factors
+through \(M(\lambda)\). Therefore \(\rk_E M(\lambda)\ge k\).
+There is no need to assume that the chosen row or column vectors are
+independent: this factorization and the nonsingular test matrix prove the
+needed rank bound directly.
+
+At termination, \(U_k M(\lambda_*)=0\), so
+\[
+ \rk_F M(\lambda_*)\le p-\dim U_k
+ \le\sum_{h<k}(s+1)t_h\le(s+1)^2k.
+\]
+Ranks of matrices with entries in \(F\) are unchanged by extension, since
+rank is characterized by nonzero minors. Thus \(\mu_E(M)\le
+\rk_E M(\lambda_*)=\rk_F M(\lambda_*)\), completing
+\eqref{eq:main}. If \(s=0\), the two bounds coincide. If \(k=0\),
+the final annihilator is the full row space and the output matrix is zero.
+The operation count is proved in Section~\ref{sec:cost}.
+\end{proof}
+
+\subsection{What a verifier checks}
+A certificate may contain the nested row-space bases, the blocks
+\(\mathcal B_h\), their weights, and \(\lambda_*\). A verifier checks
+that \(U_0\) has full rank and every listed basis is independent;
+membership and nesting; each of the \(s+1\) coefficient identities in
+\eqref{eq:block}; the coefficientwise annihilations in
+\eqref{eq:restriction}; the dimension losses
+\(\dim U_h-\dim U_{h+1}\le(s+1)t_h\); and \(U_kM(\lambda_*)=0\).
+It can additionally compute the achieved rank by ordinary elimination.
+The codimension bound and the achieved rank are different output quantities.
+
+For the lower bound alone, it suffices to supply blocks with the affine
+identity \eqref{eq:block} and all later-row/earlier-column coefficientwise
+zeros. A verifier need not solve a polynomial system or inspect any
+extension-field point. It checks a finite list of identities in \(F\).
+These identities certify a family of triangular tests, rather than one
+fixed nonzero minor valid at all parameter points.
+
+\subsection{The two-sided recorded variant}
+One may instead maintain both a row-test space \(U_h\) and a column-test
+space \(V_h\). After a failed subsystem, restrict rows against all
+selected columns \(M_i v\), and columns against all selected rows \(uM_i\).
+Each side loses at most \((s+1)^2\) dimensions. Different failed blocks
+then have all cross-evaluations zero in both directions, giving a diagonal
+test of size \(k\). At termination the matrix vanishes on
+\(U_k\times V_k\), and a choice of bases gives
+\[
+ \rk M(\lambda_*)\le\operatorname{codim}U_k+
+ \operatorname{codim}V_k\le2(s+1)^2 k.
+\]
+This variant is the one implemented in the original binary laboratory.
+The one-sided algorithm above preserves the lower-certificate mechanism
+and proves the smaller factor used in this manuscript.
+
+\section{Operation model, descent, and exact examples}
+\label{sec:cost}
+
+\subsection{Field operations and explicit input size}
+The arithmetic model supplies exact addition, subtraction, multiplication,
+division by a nonzero element, and equality testing in \(F\). At each of at
+most \(p+1\) stages, forming the \((s+1)\) restricted matrices takes
+\(O((s+1)p^2q)\) operations with elementary multiplication. There are at
+most \(pq\) affine equations in \(s\) unknowns. Streaming elimination,
+retaining at most \(s\) independent coefficient rows and their original
+indices, costs \(O(pq(s+1)^2)\). An inconsistent row is expressed through
+those retained rows, giving the small subsystem and its weights.
+
+There are at most \((s+1)^2\) new row constraints. Their kernel can be
+computed in \(O((s+1)^2p^2)\) operations, and composing its basis with the
+current original-coordinate basis costs \(O(p^3)\). Summing these safe
+bounds proves \(O((s+1)^2(p+q)^4)\). This is a convenient upper bound,
+not a claim of optimal arithmetic complexity. The same type of count bounds
+certificate verification. If a pencil is initially supplied only by an
+entry oracle, the cost of producing the needed matrices is additional.
+
+For an explicitly represented finite field, the bit cost is this operation
+count multiplied by the cost of the specified exact field arithmetic, plus
+input and output. In particular it is polynomial bit time over a fixed
+finite field. The representation, and any required defining irreducible
+polynomial, are part of the input convention.
+
+\begin{proposition}[Rational implementation]\label{prop:rational}
+For rational input matrices in binary numerator/denominator representation,
+the algorithm can be implemented in polynomial bit time and returns
+polynomial-size rational certificates.
+\end{proposition}
+\begin{proof}
+Maintain the subspace spanned by the \emph{original} columns
+\(M_i e_j\) selected so far, retaining an independent subset of at most
+\(p\) columns. Then \(U_h\) is its annihilator. Recompute a kernel basis
+from these columns by exact elimination, instead of repeatedly substituting
+arbitrary rational basis coefficients. Clear the input denominators once;
+their product has bit length at most the total input bit length. Every
+kernel-basis coordinate is a ratio of minors of a submatrix of this fixed
+integer matrix. The determinant expansion, or Hadamard's bound, bounds
+their bit lengths polynomially in the input size. The coefficients of
+\eqref{eq:stage} consequently have polynomial bit length. Its solutions,
+inconsistency multipliers, and rank decisions can again be obtained by
+fraction-free elimination with polynomial-size determinants. There are
+polynomially many stages and polynomial-size matrices throughout.
+\end{proof}
+
+No such bit claim is made for an unspecified black-box field. In
+particular, ``polynomial field operations'' is not a representation-free
+assertion about exact real-number computation.
+
+\subsection{A supplied extension witness has a smaller descent loss}
+\begin{proposition}[Elementary parameter-span descent]\label{prop:descent}
+For every extension \(E/F\),
+\begin{equation}\label{eq:descent}
+ \mu_F(M)\le(s+1)\mu_E(M).
+\end{equation}
+More precisely, a supplied point \(\lambda\in E^s\) with rank \(r\)
+admits a base-field point of rank at most
+\(r\dim_F\Span_F\{1,\lambda_1,\ldots,\lambda_s\}\).
+This is an existence statement unless the witness and its finite-dimensional
+coordinate arithmetic are supplied.
+\end{proposition}
+\begin{proof}
+Set \(W=\Span_F\{1,\lambda_1,\ldots,\lambda_s\}\) and
+\(A=M(\lambda)\). All entries of \(A\) lie in \(W\).
+Projection onto \(r\) suitable pivot rows is injective on the
+\(E\)-column space of \(A\). Its restriction to the \(F\)-span of
+the columns is therefore injective into \(W^r\), so that span has
+\(F\)-dimension at most \(r\dim_F W\). Choose an \(F\)-linear
+functional \(\ell:W\to F\) with \(\ell(1)=1\). Applying \(\ell\)
+entrywise cannot increase this \(F\)-column-span dimension and yields
+\[
+ \ell(A)=M_0+\sum_i\ell(\lambda_i)M_i.
+\]
+This proves the claim, including \(r=0\).
+\end{proof}
+
+The proposition prevents an incorrect interpretation of
+Theorem~\ref{thm:main}: its quadratic factor is an algorithmic guarantee
+without an extension witness, not the best existential field-descent loss.
+The column-coordinate argument is related to standard finite-extension
+rank descent; see the precise comparison in Section~\ref{sec:prior}.
+
+\begin{example}[A strict extension-field improvement]\label{ex:gap}
+Over \(\F_2\), consider
+\[
+ M(\lambda)=\begin{pmatrix}1&\lambda\\\lambda&\lambda+1\end{pmatrix}.
+\]
+Its determinant is \(\lambda^2+\lambda+1\), which is one at both
+\(\lambda=0,1\). Thus \(\mu_{\F_2}=2\). Over
+\(\F_4=\F_2(\omega)\), with \(\omega^2+\omega+1=0\), its
+rank at \(\omega\) is one; the entry one excludes rank zero over
+every extension. The row-major one-sided algorithm records the singleton
+entry \((1,1)\). Its two coefficient columns span \(\F_2^2\), so
+it stops with \(k=1\), and may return \(\lambda_*=0\) of rank two.
+This is a valid extension-uniform lower certificate; it is not a certificate
+that base-field and extension-field optima coincide.
+\end{example}
+
+\begin{example}[Why the witness is triangular]\label{ex:triangular}
+For \(M(\lambda)=I_3+\lambda(E_{12}+E_{23})\) over any field,
+row-major elimination selects successively \((e_1^\top,e_1)\),
+\((e_2^\top,e_2)\), and \((e_3^\top,e_3)\), each with weight one.
+The successive row spaces are the spans of \(e_2^\top,e_3^\top\),
+then \(e_3^\top\), then zero. The test matrix is
+\[
+ \begin{pmatrix}1&\lambda&0\\0&1&\lambda\\0&0&1\end{pmatrix}.
+\]
+Later-row/earlier-column entries vanish; the opposite entries need not.
+The certificate gives \(k=3\), the exact rank at every point.
+\end{example}
+
+\begin{example}[A full small inconsistency block]\label{ex:circuit}
+The diagonal pencil
+\(\diag(\lambda_1,\ldots,\lambda_s,1-\sum_i\lambda_i)\)
+has an inconsistent zero system consisting of its \(s+1\) diagonal
+equations, whose sum is one. The algorithm may delete the full row space
+in one stage and then return the zero parameter vector, of rank one.
+The minimum rank is one over every extension. The factor bound is a
+worst-case guarantee, not the achieved rank in this example.
+For a zero-feasible pencil \((\lambda-1)B\), the initial equations are
+consistent and return an actual zero matrix with \(k=0\).
+\end{example}
+
+\section{Nonzero matrix spaces and shared rank objectives}
+\label{sec:multi}
+
+\begin{corollary}[Minimum nonzero rank]\label{cor:nonzero}
+For an explicitly supplied basis \(B_1,\ldots,B_d\) of a linear matrix
+space, \(d\ge1\), a deterministic polynomial-field-operation algorithm
+returns a nonzero base-field matrix of rank \(r_*\) and \(k\ge1\) with
+\[
+ k\le\min_{0\ne A\in E\otimes_F\Span_F\{B_1,\ldots,B_d\}}
+ \rk_E A\le r_*\le d^2 k
+\]
+for every extension \(E/F\).
+\end{corollary}
+\begin{proof}
+Run Theorem~\ref{thm:main} on the \(d\) affine charts which fix one
+coefficient to one and allow all the other \(d-1\) coefficients to vary.
+Basis independence persists over extensions, so no chart contains zero.
+Every nonzero coefficient vector rescales into a chart without changing
+rank. Let \(k\) be the smallest chart certificate and choose the output
+of smallest achieved rank. The minimum over the chart optima is the
+nonzero optimum, and the chart attaining the smallest certificate has
+an output of rank at most \(d^2 k\).
+\end{proof}
+
+For several affine pencils \(M^{(1)}(\lambda),\ldots,M^{(v)}(\lambda)\)
+using the \emph{same} \(s\) parameters, and positive integer weights
+\(a_1,\ldots,a_v\), form the block-diagonal pencil containing
+\(a_j\) copies of \(M^{(j)}(\lambda)\). Its rank is exactly
+\(\sum_j a_j\rk M^{(j)}(\lambda)\), in every extension field.
+Theorem~\ref{thm:main} therefore approximates this weighted sum by
+\((s+1)^2\), with a lower certificate. The explicit stack dimensions,
+including all copies, are charged in the operation bound. The cost is
+polynomial in those expanded dimensions, not automatically in the binary
+bit lengths of arbitrarily large weights. Rational weights can be handled
+by clearing denominators with the resulting multiplicities charged.
+
+For two ranks and a positive dyadic \(t\), choose coprime positive
+integers \(a,b\) with \(a:b=1:t^2\). Then
+\begin{equation}\label{eq:stack}
+ \frac{\rk\diag(M^{(1)}{}^{\oplus a},M^{(2)}{}^{\oplus b})}
+ {\sqrt{ab}}
+ =\frac{\rk M^{(1)}}t+t\rk M^{(2)}.
+\end{equation}
+The approximation for this sum implies a \(2(s+1)^2\)-approximation
+to \(\max\{\rk M^{(1)}/t,t\rk M^{(2)}\}\). An independently
+chosen parameter vector for each rank would not establish either statement.
+
+\section{Constructive approximation of two-cut reconstruction cost}
+\label{sec:tensors}
+
+This section is purely linear algebra. Let \(\mathcal L\) be an explicit
+\(s\)-dimensional space of tensors over \(F\), let \(E_0\in\mathcal L\),
+and let two injective matrix flattenings of the ambient tensor space have
+all row and column dimensions at most \(d\ge1\). Write their ranks as
+\(\R(T),\C(T)\). For an extension \(E/F\), put
+\begin{equation}\label{eq:price}
+ P_E=\inf\left\{\sum_i\sqrt{\R(F_i)\C(F_i)}:
+       E_0=\sum_iF_i,\quad F_i\in E\otimes_F\mathcal L,
+       \text{ finitely many pieces}\right\}.
+\end{equation}
+The ranks in this definition are over \(E\). Both are positive on a
+nonzero tensor. If \(E_0=0\), the empty decomposition resolves the problem.
+We assume \(E_0\ne0\) below.
+
+\begin{theorem}[Constructive reconstruction-cost approximation]
+\label{thm:price}
+From the explicit basis tables and \(E_0\), a deterministic algorithm
+constructs a decomposition over \(F\) with at most
+\(2J\) pieces, \(J=\lceil\log_2d\rceil+1\), and cost
+\begin{equation}\label{eq:priceapprox}
+ P_{\rm out}\le\frac{9}{2\sqrt2}(s+1)^2 P_E
+ \qquad\text{for every extension }E/F.
+\end{equation}
+It also produces a lower bound
+\begin{equation}\label{eq:pricelower}
+ P_E\ge \frac13\sum_{j=-J}^{J}\frac{k_j}{\sqrt{a_jb_j}}
+\end{equation}
+valid for every extension, where \(k_j\) are affine-pencil certificates
+and \(a_j:b_j=1:2^{2j}\) in minimal positive integers.
+All stacks have row and column dimensions \(O(d^3)\); construction,
+certification, and rank factorization take polynomially many field
+operations in \(d,s\) and the explicit basis-table size.
+\end{theorem}
+
+\begin{proof}
+For \(t_j=2^j\), define
+\[
+ W_{E,j}=\min_{A\in E\otimes\mathcal L}
+ \left(\frac{\R(A)}{t_j}+t_j\C(E_0-A)\right).
+\]
+Use the shared parameters of \(A\) to form the stack
+\eqref{eq:stack} with the complete matrices for \(A\) and \(E_0-A\).
+Theorem~\ref{thm:main} supplies \(A_j\in\mathcal L\), a certificate
+\(k_j\), and achieved weighted sum \(u_j\), with
+\begin{equation}\label{eq:scale}
+ k_j/\sqrt{a_jb_j}\le W_{E,j}\le u_j
+ \le c_s W_{E,j},\qquad c_s=(s+1)^2.
+\end{equation}
+At the endpoints replace \(A_{-J}\) by zero and \(A_J\) by \(E_0\).
+These are exact minimizers: if \(A\ne0\), then \(\R(A)\ge1\),
+whereas at \(t<1/\sqrt d\),
+\(t\C(E_0)\le td<1/t\). Similarly, if \(E_0-A\ne0\),
+its column rank is at least one, and \(E_0\) minimizes when
+\(t>\sqrt d\). The chosen grid extends past both thresholds, so
+the replacements only reduce \(u_j\).
+
+Take any decomposition in \eqref{eq:price}, discard zero pieces, and set
+\(p_i=\sqrt{\R(F_i)\C(F_i)}\) and
+\(z_i=\sqrt{\R(F_i)/\C(F_i)}\). Choosing \(A\) to be the sum of
+pieces with \(z_i\le t_j\) and applying rank subadditivity gives
+\[
+ W_{E,j}\le\sum_i p_i\min(z_i/t_j,t_j/z_i).
+\]
+For every real \(z>0\),
+\begin{equation}\label{eq:dyadicsum}
+ \sum_{j\in\mathbb Z}\min(z/2^j,2^j/z)\le3.
+\end{equation}
+Indeed, after scaling \(1\le z\le2\), the two geometric series sum
+to \(z+2/z\le3\). Hence \(\sum_{j=-J}^J W_{E,j}\le3P_E\),
+by taking the infimum over decompositions. This proves
+\eqref{eq:pricelower} using \eqref{eq:scale}.
+
+Put \(F_j=A_{j+1}-A_j\), for \(-J\le j<J\). They sum to \(E_0\).
+Write \(r_j=\R(A_j)\) and \(c_j=\C(E_0-A_j)\). Subadditivity,
+using the difference of the actual complements for the second cut, gives
+\(\R(F_j)\le r_j+r_{j+1}\), \(\C(F_j)\le c_j+c_{j+1}\).
+The arithmetic--geometric mean inequality at \(\sqrt2t_j\) gives
+\[
+ \sqrt{\R(F_j)\C(F_j)}
+ \le\frac12\left(\frac{r_j+r_{j+1}}{\sqrt2t_j}
+              +\sqrt2t_j(c_j+c_{j+1})\right).
+\]
+Summing, every interior weighted row or column term has coefficient
+\(3/(2\sqrt2)\), and endpoint coefficients are no larger. Thus
+\[
+ P_{\rm out}\le\frac{3}{2\sqrt2}\sum_j u_j
+ \le\frac{9c_s}{2\sqrt2}P_E.
+\]
+Finally, \(a_j,b_j\le 2^{2J}=O(d^2)\), so each complete stack
+has order \(O(d^3)\). There are \(O(\log d)\) stacks and pieces.
+Their matrices and rank factorizations are explicit. The operation count
+of Theorem~\ref{thm:main}, ordinary elimination, and the stated basis
+generation costs are all polynomial in this explicit data.
+\end{proof}
+
+\subsection{Physical-cut convention and the factoring boundary}
+For four labels of size \(m\), the two complete flattenings used in the
+motivating application are
+\[
+ \R(T)=\rk(T(x,u;b,y))_{(x,y),(b,u)},\qquad
+ \C(T)=\rk(T(x,u;b,y))_{(x,u),(b,y)}.
+\]
+The paired crossing \(E_0(x,u;b,y)=\ind{x=b}\ind{u=y}\) has rank
+\(m^2\) in both cuts. Here \(d=m^2\); the displayed full grid uses
+\(O(m^4)\) multiplicities and \(O(m^6)\)-order stacks. These are
+complete matrices, not one-block ranks. The theorem removes a logarithmic
+\emph{approximation loss}; it does not remove the explicit construction
+and elimination costs of these large stacks.
+
+In the original capped-frame application, the span of actual coefficient
+tensors has \(s=\operatorname{poly}(K)\), with
+\(\log_2m=K-O(\log K)\). Once all its basis tables are generated,
+the above method costs \(2^{O(K)}\) binary operations and preserves a
+fixed strict exponent advantage \emph{if the optimum has one}.
+It does not establish such an optimum. The separately programmable frame
+has a different capacity relation and cannot be substituted at no cost.
+Coefficient access, family discovery, actual rank factorizations, selectors,
+contraction, exact arithmetic, and factor recovery remain obligations of a
+factoring algorithm. No efficient factoring claim follows from this paper.
+
+\section{A concrete structured application: norm-shell symbols}
+\label{sec:norm}
+
+This section preserves an exact structured computation and explains how the
+affine algorithm applies to it. The cyclicity behind the computation is
+known in Weil representation theory \cite{dmz}; we give an elementary
+proof to make the finite-field construction and repeated-root conventions
+fully explicit. It is not an independent novelty claim for cyclicity or
+the standard cyclic-module gcd formula.
+
+Fix \(b\ge1\), \(m=3^b\), \(G=\F_3^b\), and
+\(F=\F_4=\F_2(\omega)\), where \(\omega^2+\omega+1=0\).
+Let \(V=F^G\), with basis \(e_x\). For \(u,v\in G\) define
+\begin{equation}\label{eq:weyl}
+ D(u,v)e_x=\omega^{v\cdot(x+u/2)}e_{x+u},
+ \qquad T_0e_x=e_{-x},\qquad T_z=D(z)T_0.
+\end{equation}
+The halves and exponents are computed in \(\F_3\); the matrix coefficients
+are in \(\F_4\). The centered Weyl operators have multiplication
+\[
+ D(u,v)D(u',v')=
+ \omega^{(v\cdot u'-v'\cdot u)/2}D(u+u',v+v').
+\]
+For each fixed translation \(u\), the modulation characters form a basis
+of the diagonal coefficient functions. Thus the \(m^2\) operators \(D(z)\)
+form a basis of \(\End_F(V)\). Character orthogonality also gives
+\begin{equation}\label{eq:phasebasis}
+ \tr T_z=1,\qquad \tr(T_zT_w)=\ind{z=w},\qquad
+ W_R(z)=\tr(RT_z),\qquad R=\sum_z W_R(z)T_z.
+\end{equation}
+Here the integer \(m\) equals one in \(F\), so no missing normalization
+factor occurs in these identities. In particular \(W_I=1\).
+
+Identify the symplectic \(\F_3\)-space of labels with the additive group
+of \(L=\F_{m^2}\). One way to do so is to identify \(L\) with a
+two-dimensional \(\F_m\)-space and apply \(\tr_{\F_m/\F_3}\) to
+its area form. This is nondegenerate: for nonzero \(z\), its area
+pairing with a variable vector surjects onto \(\F_m\), and the trace
+is a nonzero functional (its nonzero defining polynomial has degree
+\(3^{b-1}<m\)). A symplectic basis is obtained by ordinary elimination.
+Multiplication by the norm-one group
+\[
+ H=\{z\in L^*:z^{m+1}=1\}
+\]
+preserves that form, since its determinant over \(\F_m\) is the norm.
+Choose a generator \(g\) of \(H\). Its orbits are the origin and the
+\(m-1\) nonzero norm shells, each of cardinality \(m+1\).
+A \emph{radial} symbol is one constant on each such orbit, with the value
+at the origin independent of the other values.
+
+\begin{theorem}[Exact radial matrix model]\label{thm:cyclic}
+There is an explicitly constructible matrix \(Z\in\operatorname{GL}_m(F)\)
+with \(Z^{m+1}=I\) and minimal polynomial
+\begin{equation}\label{eq:h}
+ h(X)=\frac{X^{m+1}-1}{X-1},
+\end{equation}
+such that every radial symbol \(W_R\) corresponds to a unique
+\(p_R\in F[X]\), \(\deg p_R<m\), with \(R=p_R(Z)\). For every
+extension \(E/F\) and every \(p\in E[X]\),
+\begin{equation}\label{eq:gcd}
+ \rk_E p(Z)=m-\deg\gcd(p,h).
+\end{equation}
+All polynomial multiplicities count. The conversions from radial symbols
+to matrices and to degree-\(<m\) polynomials can be performed in polynomial
+time in \(m\), over the specified finite fields.
+\end{theorem}
+\begin{proof}
+Since \(g\) preserves the alternating form in the Weyl multiplication
+law, \(D(z)\mapsto D(gz)\) is an \(F\)-algebra automorphism of
+\(\End_F(V)\). It is inner over \(F\), as can be seen without a
+splitting-field assumption. If \(E'_{ij}\) are the images of standard
+matrix units, choose nonzero \(w\in\operatorname{im}E'_{11}\).
+The vectors \(E'_{i1}w\) form a basis: applying \(E'_{1j}\) to any
+linear dependence isolates its \(j\)-th coefficient, and their number
+is \(m\). In this basis all \(E'_{ij}\) are the standard matrix units.
+An invertible matrix \(Z\) therefore implements the automorphism.
+
+Its \((m+1)\)-st power is scalar, since it commutes with the full matrix
+algebra. The power map \(c\mapsto c^{m+1}\) permutes \(F^*\), because
+\(\gcd(m+1,3)=1\). Rescale \(Z\) uniquely so that \(Z^{m+1}=I\).
+The identity \(T_0=\sum_z D(z)\) follows by summing first over the
+modulations in \eqref{eq:weyl}; only \(u=-2x\) survives on \(e_x\).
+Thus the automorphism fixes \(T_0\) and sends \(T_z\) to \(T_{gz}\).
+By \eqref{eq:phasebasis}, radial symbols correspond exactly to matrices
+commuting with \(Z\).
+
+In the Weyl basis conjugation by \(Z\) permutes the \(m^2\) labels.
+Its fixed space has dimension the number of orbits, namely \(m\).
+This counts fixed vectors of a permutation action in characteristic two
+directly; averaging by \(|H|\) is neither possible nor needed.
+An \(m\times m\) matrix whose centralizer has dimension \(m\) is cyclic.
+For completeness, let its nonconstant invariant factors be
+\(f_1\mid\cdots\mid f_t\). The cyclic summands
+\(F[X]/f_i\) have total dimension \(m\). The diagonal summands of their
+endomorphism algebra have dimensions \(\deg f_i\), already totaling
+\(m\); if \(t>1\), an off-diagonal Hom space has positive dimension
+\(\deg\gcd(f_i,f_j)\), a contradiction. Thus \(t=1\).
+
+The minimal polynomial has degree \(\!m\) and divides \(X^{m+1}-1\).
+Its monic quotient is a linear polynomial over \(F\); its root is an
+\((m+1)\)-st root of unity in \(F\), necessarily one. This proves
+\eqref{eq:h}. A cyclic matrix has centralizer \(F[Z]\): its action on a
+cyclic vector determines a commuting map. The same argument and minimal
+polynomial hold after extension, since independence of the first \(m\)
+powers of \(Z\) is preserved by nonzero minors.
+
+Identify the natural module with \(E[X]/h\). Multiplication by \(p\)
+has kernel of dimension \(\deg d\), where \(d=\gcd(p,h)\). Indeed,
+writing \(p=dp_1\), \(h=dh_1\), with \(\gcd(p_1,h_1)=1\), one has
+\(h\mid pf\) exactly when \(h_1\mid f\). Its kernel classes are the
+multiples of \(h_1\), of dimension \(\deg d\). This includes repeated
+irreducible factors and proves \eqref{eq:gcd}.
+
+To construct \(Z\), solve the linear equations
+\(ZD(z)=D(gz)Z\) for a symplectic basis of \(2b\) labels.
+Their displacements generate the full algebra, so the solution space is
+the one-dimensional space of scalar multiples of an implementing matrix;
+every nonzero solution is invertible. There are \(m^2\) unknowns and
+\(O(bm^2)\) scalar equations, giving a safe \(O(bm^6)\) elimination
+bound. Normalize as above. Compute \(I,Z,\ldots,Z^{m-1}\), use
+\eqref{eq:phasebasis} for the supplied symbol, and solve the full-rank
+linear system for its polynomial coefficients. The finite fields and a
+norm-one generator can themselves be constructed by exhaustive polynomial-
+in-\(m\) arithmetic. Enumerate monic degree-\(2b\) ternary polynomials
+and test divisibility by monic polynomials of degrees at most \(b\)
+to obtain an irreducible defining polynomial. There are \(m^2\) elements
+in \(L\); trial division of \(m+1\) and testing powers suffices for
+the generator.
+These are dimension-based costs, not polynomial bounds in \(\log m\).
+\end{proof}
+
+\subsection{The second cost and a low-parameter optimization problem}
+Define Bell vectors indexed by \((a,k)\in G^2\) as
+\(\sum_x\omega^{k\cdot x}e_{x+a}\otimes e_x\), with dual vectors
+using \(-k\). They form biorthogonal bases because \(m=1\) in \(F\).
+Let \(\Pi_{a,k}\) be the corresponding rank-one projectors. Partial
+transpose in the second position, denoted \(\Gamma\), makes each
+projector preserve the center coordinate and act on its difference
+coordinate as
+\[
+ T_{(a,2k)}e_t=\omega^{k\cdot(a-2t)}e_{a-t}.
+\]
+This is verified by applying the transpose to a matrix unit
+\(|x+a,x\rangle\langle y+a,y|\); centers agree and the displayed
+phase is the remaining difference-coordinate action.
+For
+\[
+ A_R=\sum_{a,k}(1-W_R(a,2k))\Pi_{a,k}
+\]
+define the underlying four-tensor by
+\(A(x,u;b,y)=(A_R)_{(x,y),(b,u)}\). Under the physical-cut
+convention of Section~\ref{sec:tensors},
+\(\R(A)=\rk A_R\) and
+\(\C(E_0-A)=\rk(I-A_R)^\Gamma\).
+The two relevant complete matrix ranks are therefore
+\begin{equation}\label{eq:physicalnorm}
+ \rk A_R=B(R):=\#\{z:W_R(z)\ne1\},\qquad
+ \rk (I-A_R)^\Gamma=m\rk R.
+\end{equation}
+The first rank is diagonal in the Bell basis. The second is a direct sum
+of \(m\) copies of \(\sum_z W_R(z)T_z=R\), after the invertible
+center/difference change of coordinates. Thus both complete flattenings
+are charged. For radial symbols,
+\begin{equation}\label{eq:defects}
+ B(R)=(m+1)\#\{\text{defective nonzero norm shells}\}
+                  +\ind{W_R(0)\ne1}.
+\end{equation}
+
+Now supply affine radial symbols
+\(\psi_\lambda=\psi_0+\sum_{i=1}^s\lambda_i\psi_i\).
+Their matrices \(R_\lambda\), polynomials \(p_\lambda\), and phase
+defects are all defined in the same coordinates. The block pencil
+\begin{equation}\label{eq:radialstack}
+ \diag\left((1-\psi_\lambda(z))_{z\in L},
+           R_\lambda^{\oplus m}\right)
+\end{equation}
+has order \(2m^2\) and rank exactly
+\[
+ B(\lambda)+m\left(m-\deg\gcd(p_\lambda,h)\right).
+\]
+The diagonal can equivalently be described by shell values repeated
+\(m+1\) times, plus the origin. Applying Theorem~\ref{thm:main} gives
+a base-field point and an extension-uniform \((s+1)^2\)-approximation
+to this sum, and a \(2(s+1)^2\)-approximation to its maximum of the two
+costs. The construction and the entire \(2m^2\)-order stack are explicit.
+For a supplied \(p_\lambda\), its rank alone can be evaluated by a
+polynomial gcd instead of dense matrix elimination.
+
+The unrestricted radial family has dimension \(m\). Applying the
+parameter-squared guarantee to that whole family is generally vacuous.
+The useful application is to a supplied genuinely low-parameter family,
+or to exact rank evaluation of an already supplied symbol. Finding a good
+family is an additional problem. Nothing here constructs a useful sparse
+norm-shell profile, obtains free binary descent, or gives a factoring
+improvement.
+
+\begin{example}[Repeated factors at the smallest norm circle]\label{ex:cyclic}
+For \(m=3\), \(h=(X+1)^3\) over \(\F_4\). The polynomials
+\(1,X+1,(X+1)^2,h\) give ranks \(3,2,1,0\), respectively.
+Replacing the degree of the gcd by the number of its distinct roots
+incorrectly gives rank two for \((X+1)^2\) and \(h\).
+Treating \(Z\) as semisimple instead incorrectly gives rank zero for
+\(X+1\) and \((X+1)^2\). In the chart
+\(g(u,v)=(-v,u)\), a normalized physical intertwiner and a companion
+matrix of \(h\) are
+\[
+ Z=\begin{pmatrix}1&1&1\\1&\omega&1+\omega\\1&1+\omega&\omega\end{pmatrix},
+ \qquad Z_c=\begin{pmatrix}0&0&1\\1&0&1\\0&1&1\end{pmatrix}.
+\]
+Direct multiplication verifies \(ZD(u,v)=D(-v,u)Z\),
+\(Z^4=I\), \((Z+I)^3=0\), and \((Z+I)^2\ne0\).
+Both matrices therefore have the stated cyclic-module ranks.
+The checker solves the physical intertwiner equations and tests all
+\(4^3\) reduced polynomials, as well as the literal full-cut dictionary
+\eqref{eq:physicalnorm} at \(m=3,9\).
+\end{example}
+
+\section{Closest prior work and precise limits}
+\label{sec:prior}
+
+\paragraph{General MinRank.}
+Buss--Frandsen--Shallit \cite{bfs} establish hardness and special exact
+algorithms. In the complete author preprint, Theorem~24 gives hardness
+of sufficiently close multiplicative approximation, and Theorem~30
+gives an \(O(m^3n)\)-field-operation exact algorithm for the restricted
+row-partitionable case: each row has a fixed prefix followed by independent
+variables, each occurring once. General affine pencils can repeat a variable
+in arbitrarily many entries and do not satisfy this hypothesis. Our factor
+depends quadratically on the number of affine parameters, so it does not
+contradict their constant-factor hardness result. The distinction between
+base-field and extension-field minimum rank is also already explicit in
+their examples.
+
+\paragraph{Numerical affine recovery.}
+Recht--Fazel--Parrilo \cite{rfp} give nuclear-norm recovery under restricted
+isometry hypotheses over the real numbers. The checked author version's
+Theorem~3.3 assumes \(\delta_{5r}<1/10\). This is a different positive
+guarantee: exact recovery under an analytic hypothesis, rather than an
+all-instance arbitrary-field approximation with linear inconsistency
+certificates. No numerical convex solver is used here.
+
+\paragraph{Nonzero matrix spaces and field descent.}
+Guruswami--Ren--Tang \cite{grt}, Theorem~1.1, prove strong hardness for
+finding a low-rank \emph{nonzero} matrix in a finite-field linear space
+promised to contain a rank-one matrix. The affine algorithm and
+Corollary~\ref{cor:nonzero} have dimension-dependent factors, which are
+compatible with their hardness result. Their Lemma~3.12 proves that a
+nonzero rank-\(r_0\) point in a binary matrix space extended to
+\(\F_{2^e}\) gives a nonzero binary point of rank at most \(er_0\).
+Proposition~\ref{prop:descent} uses an elementary column-span argument
+with the parameter-value span and a functional preserving one; it is not
+their precise statement, and it is included as a scope clarification
+rather than a priority claim.
+
+\paragraph{Norm-circle cyclicity.}
+Di Martino--Zalesski \cite{dmz}, Lemma~5.2(1), prove cyclicity of a
+Singer generator in a generic Weil representation of \(\operatorname{Sp}(2n,q)\)
+for \(n>1\), odd \(q\), an algebraically closed coefficient field,
+and coefficient characteristic different from
+that of \(\F_q\). Their setting includes coefficient characteristic
+dividing the generator order. The extraspecial-group statement in
+Lemma~3.2(1) supplies the codimension-one regular-module antecedent as
+well. The specialization \(q=3\), coefficient characteristic two is
+therefore not a new cyclicity theorem. Our elementary proof covers
+\(b=1\) directly, works over \(\F_4\), and makes the actual normalization,
+symbol conversion, repeated-factor rank formula, and affine cost application
+explicit. The gcd formula itself is standard cyclic-module algebra.
+
+The surviving candidate contribution is the deterministic construction of
+small separated inconsistency certificates for arbitrary affine pencils,
+the extension-uniform output guarantee, and its no-log-loss constructive
+two-cut consequence. A bounded primary-source comparison did not identify
+an exact antecedent for that complete combination. This is not a global
+priority determination. The norm-circle material is credited application
+and exposition, not a second claimed discovery.
+
+One recent potentially relevant rank-metric hardness item,
+\url{https://arxiv.org/abs/2610.40825}, was identified bibliographically,
+but its primary abstract, PDF, and HTML could not be retrieved in this
+session. It was not used as proof authority, and its precise theorems were
+not compared. This is a literature-access limitation, not an exception to
+the proved hypotheses above.
+
+\section{Verification, source scope, and AI assistance}
+\label{sec:verification}
+
+The accompanying standard-library program \texttt{affine-minrank-checks.py}
+implements the one-sided certificate algorithm over small exact fields.
+It verifies affine identity weights, later-row/earlier-column zeros,
+final annihilators, achieved ranks, and small exact minima. It includes
+the strict \(\F_2/\F_4\) gap, triangular witnesses, zero and constant
+pencils, literal Bell cuts at \(m=3,9\), and the actual \(m=3\)
+norm-circle intertwiner with repeated-root controls. Its finite checks detect
+implementation or convention errors; they do not prove the all-field
+or all-extension theorem. Those statements follow from the proofs above.
+
+All numbered Sections~1--462 of the complete master were accessible.
+This paper reconstructs the full Section~304 proof and its binary
+matrix-certificate implementation; the earlier separate MinRank typeset
+file was not located. Sections~294 and~304 supply the two-cut application,
+and Sections~371 and~386 the norm-shell application. The archived
+480-tensor witness artifact from Sections~303 and~311 was unavailable
+and was not regenerated; its recorded rank pairs are neither newly
+certified nor premises of our theorems. The small original lab witnesses
+and new certificate checks are executable. The master, laboratory,
+arithmetic drafts, Johnson paper, and earlier two-cut paper are preserved.
+All proofs used here are included. Arithmetic coefficient reductions
+and the main factoring search remain separate work.
+
+OpenAI ChatGPT in Pro mode was used for recovery, proof reconstruction,
+primary-literature comparison, verification code, internal adversarial
+review, and writing. Distinct AI review agents checked the arguments and
+the assembled manuscript; their agreement is not external refereeing.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{3pt}
+\bibitem{bfs}
+J. F. Buss, G. S. Frandsen, and J. O. Shallit,
+\emph{The computational complexity of some problems of linear algebra},
+J. Comput. System Sci. \textbf{58} (1999), 572--596.
+\url{https://doi.org/10.1006/jcss.1998.1608}.
+Complete author preprint (15 October 1996):
+\url{https://cs.uwaterloo.ca/~shallit/Papers/linalg.pdf}.
+Theorem numbers above refer to this checked preprint.
+
+\bibitem{rfp}
+B. Recht, M. Fazel, and P. A. Parrilo,
+\emph{Guaranteed minimum-rank solutions of linear matrix equations via
+nuclear norm minimization}, SIAM Rev. \textbf{52} (2010), 471--501.
+\url{https://doi.org/10.1137/070697835}.
+Checked author version: \url{https://arxiv.org/abs/0706.4138}.
+
+\bibitem{grt}
+V. Guruswami, X. Ren, and S. Tang,
+\emph{Strong Inapproximability for a Promise Rank Problem},
+APPROX/RANDOM 2026, LIPIcs \textbf{392}, article 19.
+\url{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2026.19}.
+Full version: \url{https://arxiv.org/abs/2605.11545}.
+
+\bibitem{dmz}
+L. Di Martino and A. E. Zalesski,
+\emph{Almost cyclic elements in Weil representations of finite classical groups},
+Comm. Algebra \textbf{46} (2018), 2767--2810.
+\url{https://doi.org/10.1080/00927872.2018.1435787}.
+Full primary preprint: \url{https://arxiv.org/abs/1612.02216}.
+\end{thebibliography}
+\end{document}

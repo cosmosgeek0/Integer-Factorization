@@ -1,18 +1,24 @@
 """Exact checks for characteristic-two finite-group crossing obstructions.
 
 Python standard library only. Run:
-    python3 crossing-obstruction-checks.py
-    python3 crossing-obstruction-checks.py --exhaustive
+    python3 crossing-obstruction-checks-revised.py
+    python3 crossing-obstruction-checks-revised.py --exhaustive
 
 The default checks construct literal full four-tensor flattenings for the
 named witnesses and compare all sixteen one-bit invariant tables with their
 convolution blocks. It also checks the literal full cuts and F_4 Wigner
 normalization for all 512 binary 3-by-3 matrices on cyclic labels mod 3.
+Seeded even-cyclic tests use both F_2 and F_4 coefficients, arbitrary
+common-period kernels, kernels with prescribed periods in both banks,
+and separately periodic kernels. Literal full cuts independently check
+the block identities. Small abelian 2-group tests check the stated scope.
 The optional exhaustive mode also checks all 65,536
 binary invariant tables on two-bit labels, every bidegree inequality, and
 the minimum opposite-cut midpoint price. The exhaustive two-bit calculation
 uses the proved block representation; the named examples are separately
 checked on the literal full matrices.
+The exhaustive mode also checks all 65,536 collections of four binary
+circulant blocks at cyclic order four and their finite midpoint minimum.
 
 These finite calculations do not prove the all-parameter theorem, the
 extension to arbitrary characteristic-two fields, or a factoring bound.
@@ -20,6 +26,9 @@ extension to arbitrary characteristic-two fields, or a factoring bound.
 
 import argparse
 import json
+from itertools import product
+from math import comb, gcd
+from random import Random
 
 
 def binary_rank(rows):
@@ -253,16 +262,284 @@ def odd_cyclic_checks():
             "first_minimizer_rank_and_defects": best[2]}
 
 
+def finite_rank(matrix, field_order=2):
+    """Exact rank over F_2 or F_4; addition is XOR in either encoding."""
+    if field_order == 2:
+        return binary_rank(sum(value << j for j, value in enumerate(row))
+                           for row in matrix)
+    assert field_order == 4
+    pivots = {}
+    for source in matrix:
+        row = list(source)
+        for j in range(len(row)):
+            value = row[j]
+            if not value:
+                continue
+            if j in pivots:
+                pivot = pivots[j]
+                row = [a ^ f4_multiply(value, b)
+                       for a, b in zip(row, pivot)]
+            else:
+                inverse = f4_multiply(value, value)
+                pivots[j] = [f4_multiply(inverse, a) for a in row]
+                break
+    return len(pivots)
+
+
+def even_block_costs(blocks, field_order=2):
+    """All shift blocks F_a and all total-sum blocks K_c."""
+    m = len(blocks)
+    opposite = [
+        [[int(u == v) ^ blocks[(c-u-v) % m][u][v]
+          for v in range(m)] for u in range(m)]
+        for c in range(m)
+    ]
+    first_ranks = [finite_rank(block, field_order) for block in blocks]
+    opposite_ranks = [finite_rank(block, field_order) for block in opposite]
+    return sum(first_ranks), sum(opposite_ranks), opposite, first_ranks
+
+
+def even_literal_costs(blocks, field_order=2):
+    """Literal R(A), C(E-A), using the manuscript's four-leg indices."""
+    m = len(blocks)
+
+    def value(x, u, b, y):
+        return (blocks[(x-y) % m][y][u]
+                if (x+u-b-y) % m == 0 else 0)
+
+    first = [[value(x, u, b, y)
+              for b in range(m) for u in range(m)]
+             for x in range(m) for y in range(m)]
+    second = [[int(x == b and u == y) ^ value(x, u, b, y)
+               for b in range(m) for y in range(m)]
+              for x in range(m) for u in range(m)]
+    return finite_rank(first, field_order), finite_rank(second, field_order)
+
+
+def common_period(blocks, period):
+    m = len(blocks)
+    return all(block[u][v] == block[(u+period) % m][(v+period) % m]
+               for block in blocks for u in range(m) for v in range(m))
+
+
+def separate_period(blocks, period):
+    m = len(blocks)
+    return all(block[u][v] == block[(u+period) % m][v]
+               == block[u][(v+period) % m]
+               for block in blocks for u in range(m) for v in range(m))
+
+
+def check_even_case(blocks, period, field_order=2, literal=True):
+    m = len(blocks)
+    assert m & (m-1) == 0 and m % period == 0
+    assert common_period(blocks, period)
+    first, second, opposite, first_ranks = even_block_costs(blocks, field_order)
+    if literal:
+        assert (first, second) == even_literal_costs(blocks, field_order)
+    length = m // period
+    assert first + second >= m
+    assert 32 * period * max(first, second)**2 >= m**3
+    if length >= 4:
+        quarter = m // 4
+        bad = [a for a, block in enumerate(blocks)
+               if any(block[u][v] != block[(u+quarter) % m][(v-quarter) % m]
+                      for u in range(m) for v in range(m))]
+        assert all(first_ranks[a] >= length // 2 + 1 for a in bad)
+        assert first >= (length // 2 + 1) * len(bad)
+        assert 4 * second * (len(bad)+1) >= m * (m-len(bad))
+    for exponent in range(m.bit_length()):
+        other_period = 1 << exponent
+        if common_period(opposite, other_period):
+            denominator = min(m, 2 * max(period, other_period))
+            assert (first + second) * denominator >= m*m
+    if all(rank <= 1 for rank in first_ranks):
+        assert separate_period(blocks, period)
+    if separate_period(blocks, period):
+        assert 2 * second >= m * (m-gcd(m, 2*period))
+    return first, second
+
+
+def random_periodic_blocks(m, period, rng, field_order):
+    """Independent values for every key, origin phase, and difference."""
+    seeds = [[[rng.randrange(field_order) for _ in range(m)]
+              for _ in range(period)] for _ in range(m)]
+    return [[[seeds[a][u % period][(v-u) % m]
+              for v in range(m)] for u in range(m)] for a in range(m)]
+
+
+def random_dual_period_blocks(m, d, e, rng, field_order):
+    """Orbit generation imposes F-period d and the exact K-period e.
+
+    The second generator is (a,u,v) -> (a-2e,u+e,v+e), as required
+    by K_c(u+e,v+e)=K_c(u,v). Values on distinct orbits are independent.
+    """
+    assigned = {}
+    for start in product(range(m), repeat=3):
+        if start in assigned:
+            continue
+        value = rng.randrange(field_order)
+        stack = [start]
+        assigned[start] = value
+        while stack:
+            a, u, v = stack.pop()
+            for target in ((a, (u+d) % m, (v+d) % m),
+                           ((a-2*e) % m, (u+e) % m, (v+e) % m)):
+                if target not in assigned:
+                    assigned[target] = value
+                    stack.append(target)
+    return [[[assigned[a, u, v] for v in range(m)]
+             for u in range(m)] for a in range(m)]
+
+
+def even_cyclic_checks():
+    rng = Random(4622026)
+    counts = {"common_period": 0, "dual_period": 0,
+              "separate_period": 0, "rank_one": 0, "larger_blocks": 0}
+    for field_order in (2, 4):
+        for m in (1, 2, 4, 8):
+            for exponent in range(m.bit_length()):
+                d = 1 << exponent
+                for _ in range(3):
+                    blocks = random_periodic_blocks(m, d, rng, field_order)
+                    check_even_case(blocks, d, field_order)
+                    counts["common_period"] += 1
+        for m in (4, 8):
+            for d in (1, m//2, m):
+                for e in (1, m//2, m):
+                    blocks = random_dual_period_blocks(m, d, e, rng, field_order)
+                    _, _, opposite, _ = even_block_costs(blocks, field_order)
+                    assert common_period(opposite, e)
+                    check_even_case(blocks, d, field_order)
+                    counts["dual_period"] += 1
+            for d in (1, 2, m):
+                seed = [[[rng.randrange(field_order) for _ in range(d)]
+                         for _ in range(d)] for _ in range(m)]
+                blocks = [[[seed[a][u % d][v % d] for v in range(m)]
+                           for u in range(m)] for a in range(m)]
+                assert separate_period(blocks, d)
+                check_even_case(blocks, d, field_order)
+                counts["separate_period"] += 1
+                left = [[rng.randrange(field_order) for _ in range(d)]
+                        for _ in range(m)]
+                right = [[rng.randrange(field_order) for _ in range(d)]
+                         for _ in range(m)]
+                blocks = [[[f4_multiply(left[a][u % d], right[a][v % d])
+                            for v in range(m)] for u in range(m)] for a in range(m)]
+                assert all(finite_rank(block, field_order) <= 1 for block in blocks)
+                check_even_case(blocks, d, field_order)
+                counts["rank_one"] += 1
+    for d in (1, 2, 4, 8, 16):
+        check_even_case(random_periodic_blocks(16, d, rng, 2), d, literal=False)
+        counts["larger_blocks"] += 1
+    examples = {}
+    for m in (4, 8):
+        blocks = [[[int(a == 0) for _ in range(m)]
+                   for _ in range(m)] for a in range(m)]
+        costs = check_even_case(blocks, 1)
+        assert costs == (1, m*(m-1)//2)
+        examples[f"one_constant_key_m{m}"] = costs
+    m = 4
+    blocks = [[[int(a < 2 and (v-u) % 2 == 0) for v in range(m)]
+               for u in range(m)] for a in range(m)]
+    costs = check_even_case(blocks, 1)
+    assert costs == (4, 4)
+    _, _, opposite, _ = even_block_costs(blocks)
+    assert common_period(opposite, 2) and not common_period(opposite, 1)
+    assert opposite == [[[int((u % 2) == (v % 2) == int(c < 2))
+                           for v in range(m)] for u in range(m)] for c in range(m)]
+    examples["four_position_split"] = costs
+    return {"seeded_cases": counts, "examples": examples}
+
+
+def abelian_two_group_checks():
+    rng = Random(462385)
+    cases = 0
+    for moduli in ((4, 2), (4, 4)):
+        labels = list(product(*(range(n) for n in moduli)))
+        address = {x: i for i, x in enumerate(labels)}
+        m = len(labels)
+        difference = [[address[tuple((x-y) % n for x, y, n in zip(u, v, moduli))]
+                       for v in labels] for u in labels]
+        for field_order in (2, 4):
+            for _ in range(3):
+                kernels = [[rng.randrange(field_order) for _ in range(m)]
+                           for _ in range(m)]
+                first = sum(finite_rank(
+                    [[kernels[a][difference[u][v]] for v in range(m)]
+                     for u in range(m)], field_order) for a in range(m))
+                second = 0
+                for c in labels:
+                    block = []
+                    for u, x in enumerate(labels):
+                        row = []
+                        for v, y in enumerate(labels):
+                            a = address[tuple((z-i-j) % n
+                                              for z, i, j, n in zip(c, x, y, moduli))]
+                            row.append(int(u == v) ^ kernels[a][difference[u][v]])
+                        block.append(row)
+                    second += finite_rank(block, field_order)
+                exponent = max(moduli)
+                assert 32 * max(first, second)**2 >= m*m*exponent
+                k = len(moduli)
+                h = 1 << k
+                assert first + second >= (m//h) * (1 << (k//2)) * comb(k, k//2)
+                cases += 1
+    support = {0, 3, 6, 7, 9, 10, 12, 13}
+    polynomial = [int(i in support) for i in range(16)]
+    for bit in (1, 2, 4, 8):
+        for i in range(16):
+            if i & bit:
+                polynomial[i] ^= polynomial[i ^ bit]
+    degree = max(i.bit_count() for i, c in enumerate(polynomial) if c)
+    group_rank = binary_rank(
+        sum(int(4*((x-u) % 4) + ((y-v) % 4) in support) << (4*u+v)
+            for u in range(4) for v in range(4))
+        for x in range(4) for y in range(4)
+    )
+    assert (degree, group_rank) == (2, 3)
+    return {"seeded_cases": cases,
+            "Z4_squared_counterexample": {"Boolean_degree": degree,
+                                            "group_convolution_rank": group_rank}}
+
+
+def all_four_position_circulants():
+    """All binary invariant cyclic-order-four tables, using exact block ranks."""
+    m = 4
+    ranks = [binary_rank(
+        sum(((word >> ((v-u) % m)) & 1) << v for v in range(m))
+        for u in range(m)) for word in range(16)]
+    best, witness = 17, None
+    for encoded in range(1 << 16):
+        words = [(encoded >> (4*a)) & 15 for a in range(m)]
+        first = sum(ranks[w] for w in words)
+        second = sum(binary_rank(
+            sum((int(u == v) ^ ((words[(c-u-v) % m] >> ((v-u) % m)) & 1)) << v
+                for v in range(m)) for u in range(m)) for c in range(m))
+        bad = sum(any(((word >> j) ^ (word >> ((j+2) % m))) & 1
+                      for j in range(m)) for word in words)
+        assert first >= 3 * bad
+        assert 4 * second * (bad+1) >= m * (m-bad)
+        assert 32 * max(first, second)**2 >= m**3
+        if max(first, second) < best:
+            best, witness = max(first, second), words
+    assert best == 4 and witness == [5, 5, 0, 0]
+    return {"collections": 65536, "minimum_midpoint": best,
+            "first_minimizer_circulant_words": witness}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exhaustive", action="store_true",
-                        help="also enumerate all 65,536 two-bit invariant tables")
+                        help="also enumerate all binary two-bit and cyclic-order-four invariant tables")
     args = parser.parse_args()
     results = {"literal_witnesses": literal_witnesses(),
                "odd_cyclic_normalization": odd_cyclic_checks(),
+               "even_cyclic": even_cyclic_checks(),
+               "abelian_two_groups": abelian_two_group_checks(),
                "invariant_enumerations": [all_invariant_tables(1, True)]}
     if args.exhaustive:
         results["invariant_enumerations"].append(all_invariant_tables(2))
+        results["even_cyclic_exhaustive"] = all_four_position_circulants()
     results["status"] = "all requested exact checks passed"
     print(json.dumps(results, indent=2))
 

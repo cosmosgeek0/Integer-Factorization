@@ -1,0 +1,1106 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,fancyhdr,xcolor}
+\usepackage[letterpaper,top=0.91in,bottom=0.91in,left=1.02in,right=1.02in,headheight=15pt]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Factoring reductions for parity coefficients of unary theta series},pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textsc{Factoring and theta coefficient oracles}}
+\fancyhead[R]{\small Arithmetic manuscript}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}
+\newcommand{\bit}{\mathsf b}\newcommand{\ind}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}\newcommand{\ee}{\ell}
+\newcommand{\wt}{\operatorname{wt}}\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\W}{\mathcal W}\newcommand{\e}{\mathrm e}
+\newcommand{\backlink}[2]{\href{#1}{#2}}
+\begin{document}\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Factoring reductions for parity coefficients\par
+of unary theta series\par}
+\vspace{10pt}
+\href{mailto:admin@cosmosgeek.org}{\texttt{admin@cosmosgeek.org}}\qquad
+\href{mailto:b321014@iiit-bh.ac.in}{\texttt{b321014@iiit-bh.ac.in}}\par
+\vspace{5pt}
+{\small Reviewed arithmetic manuscript --- 2 December 2026}
+\end{center}
+
+\begin{abstract}
+We give deterministic reductions from factoring semiprimes to explicitly
+specified coefficient problems in characteristic two. A fixed bivariate
+unary theta series suffices: at a semiprime index $N$ of bit length $n$,
+$O(n)$ selected one-bit coefficients of its logarithmic derivative recover
+the factors, with polynomial additional bit work. The proof decodes signed
+dyadic residues by Gray-bit moments and applies an explicit
+unknown-divisor lattice argument at precision $\lfloor n/4\rfloor$ for
+every factor balance. A second reduction fixes one marker order and one
+dyadic precision for each input length, varies a succinct Dickson
+substitution, and uses a nonadaptive polynomial number of coefficient
+bits. Its reconstruction combines deterministic significant Fourier
+recovery with a separate branch for harmonic cancellation.
+We retain complementary small-prime scalar and cyclotomic-algebra
+interfaces, including a complete-factorization extension polynomial in
+the number of odd divisors. The theta identities, lattice method,
+Fourier tools and symmetric reconstruction have established predecessors;
+the contribution is their specific combination under these restricted
+coefficient interfaces, with exceptions and costs explicit. No
+polynomial-time evaluator for the required coefficients on an unfactored
+input is supplied, and no practical factoring improvement is claimed.
+\end{abstract}
+
+\section{Scope, interfaces and established ingredients}\label{sec:scope}
+All integer inputs and coefficient indices are binary encoded. Let
+$n=\lfloor\log_2N\rfloor+1$. A semiprime has two prime factors counted with
+multiplicity. Every semiprime theorem below handles even inputs and prime
+squares directly; its nontrivial proof concerns $N=pq$ with distinct odd
+primes. The promise is not restricted to balanced factors or a density-one
+subset. A prime input is already factored; the extension in
+Section~\ref{sec:general} treats arbitrary positive integers.
+
+An oracle call means an exact coefficient in the specified finite
+characteristic, not a floating-point estimate and not a coefficient at a
+prime index supplied with its factorization. The work outside the oracle
+is measured in bit operations on a deterministic Turing machine. A cost
+$C(n)$ below is a uniform worst-case bit cost for every query issued by
+that reduction, including the prescribed representation of its answer.
+The index $N$ stays fixed during each reduction.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.21\textwidth}p{0.30\textwidth}p{0.16\textwidth}p{0.22\textwidth}@{}}
+\toprule
+Interface & What varies at fixed $N$ & Answers read & Query pattern\\
+\midrule
+Fixed bivariate theta & Marker degree $j<2^{\lfloor n/4\rfloor}$ & $O(n)$ bits & Two rounds; $O(n^2)$ input bits\\
+Single marker order & Odd Dickson multiplier $c<2^{\lfloor n/4\rfloor+2}$ & $Q(n)=\poly(n)$ bits & Nonadaptive; $O(nQ(n))$ input bits\\
+Scalar unary theta & Odd prime $\ell=O(n)$ and class $a$ & $O(n^2)$ bits & Nonadaptive; $O(n^3)$ input bits\\
+Packed orbit coefficient & Odd prime $\ell\le n^2$ & $O(n^3)$ bits & $O(n)$ nonadaptive vector queries\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are different oracle interfaces. In particular, the scalar theorem
+does not use one fixed univariate series, and the single-order theorem
+does not assert that one bit factors $N$. In that theorem the order and
+precision grow with $n$ but are held fixed across all its queries.
+
+\subsection{Relation to prior work}
+Exact divisor information has long been connected with factoring.
+Bach, Miller and Shallit study reductions for the integer divisor sum
+\cite{bms}. For distinct primes, $\sigma(pq)-1-pq=p+q$ already gives the
+factors. Bruin's published Remark~1.4, p.~21, applies this principle to
+$\sigma_{k-1}(pq)$, a coefficient of a fixed level-one Eisenstein series;
+the earlier author version numbers the remark 1.3 \cite{bruin}.
+Bach and Charles, Theorem~2.2, give a density-one RSA-modulus reduction
+for a fixed normalized non-CM cuspidal Hecke eigenform of even weight,
+using exact algebraic coefficients at $N$ and $N^2$ \cite{bc}.
+Our interfaces instead return specified characteristic-two bits or
+polynomial-size words, with the composite index unchanged.
+
+The fixed bivariate theta series in Section~\ref{sec:fixed} is a reduction
+modulo two of the Chebyshev series in Andrews--Rose, Theorem~1
+\cite{ar}; neither that series nor its product identity is asserted to be
+new. The scalar divisor-class coefficients have a direct predecessor in
+Borisov--Gunnells, Proposition~3.19 \cite{bg}. Their integral positive
+coefficients reduce to the same class parities at odd indices coprime to
+the level; their nonintegral constant term is not reduced modulo two.
+The general-divisor reconstruction uses the collision filtering and
+symmetric-polynomial CRT method of Garg--Schost \cite{gs}.
+
+Recovery from partial factor information uses Coppersmith's small-root
+method \cite{coppersmith}, in the unknown-divisor formulation of May
+\cite[author version, Theorem~1.5]{may}. We provide the particular
+determinant argument to make the exact quarter precision and uniformity
+in the factor balance explicit. Fourier recovery from multiplicative
+segment bits is also established: see Akavia--Goldwasser--Safra
+\cite{ags} and Akavia \cite{akavia09,akavia10}. Section~\ref{sec:single}
+uses their deterministic Fourier machinery for a product of two unknown
+dilates and resolves the additional cancellation case by a small modular
+relation. The narrow contribution is the factoring reduction for the
+stated theta-coefficient interfaces, including this cancellation branch,
+query restrictions and complete resource accounting. These comparisons
+do not establish a historical-priority claim for every combination.
+
+\section{A fixed bivariate theta series}\label{sec:fixed}
+Work in $\F_2[v][[x]]$. Define
+\begin{equation}\label{eq:fixedtheta}
+ Q_0(v)=1,\quad Q_1(v)=1+v,\quad
+ Q_{i+2}(v)=vQ_{i+1}(v)+Q_i(v),\qquad
+ \Theta(v,x)=\sum_{i\ge0}Q_i(v)x^{i(i+1)/2}.
+\end{equation}
+Its constant term in $x$ is one. Set
+\begin{equation}\label{eq:fixedoracle}
+ \W(v,x)=\frac{x\,\partial_x\Theta(v,x)}{\Theta(v,x)},
+ \qquad A(N,j)=[v^j x^N]\W(v,x).
+\end{equation}
+The fixed-series oracle takes $(N,j)$ and returns this one bit. No prime
+level or factor of $N$ is an input.
+
+\begin{theorem}\label{th:fixed}
+Every semiprime $N$ can be factored deterministically using $O(n)$ queries
+to \eqref{eq:fixedoracle} in at most two rounds and polynomial additional
+bit work. For sufficiently large $n$, all queried indices have the form
+$j=2b+1<2^k$, where $k=\lfloor n/4\rfloor$ and $\wt(b)\le2$.
+The full queries occupy $O(n^2)$ bits. Given the factors, each such
+coefficient is computable in polynomial time in the binary input length.
+Thus the full factoring cost, if these coefficients cost at most $C(n)$
+each, is $O(nC(n))+\poly(n)$.
+\end{theorem}
+
+\subsection{Product and coefficient identities}
+Write $E(x)=\prod_{r\ge1}(1+x^r)$. Under the injective Laurent substitution
+$v=Z+Z^{-1}$, the recurrence gives
+\[
+ Q_i(Z+Z^{-1})=\frac{Z^{-i}+Z^{i+1}}{1+Z}.
+\]
+Pairing the terms with indices $-i$ and $i+1$ in Jacobi's triple product
+\cite{jacobi} proves
+\begin{equation}\label{eq:fixedprod}
+ \Theta(v,x)=\prod_{r\ge1}(1+x^r)(1+vx^r+x^{2r})
+ =E(x)^3\prod_{r\ge1}\left(1+v\frac{x^r}{(1+x^r)^2}\right).
+\end{equation}
+Every coefficient uses only finitely many factors. For comparison with
+\cite{ar}, let $D_m(t)=2T_m(t/2)$ over $\Z$, where $T_m$ is Chebyshev's
+polynomial. Their series $F(t,q)=\sum_{i\ge0}D_{2i+1}(t)q^{i(i+1)}$
+satisfies $F(t,q)\equiv t\Theta(t^2,q^2)\pmod2$; their Theorem~1 yields
+\eqref{eq:fixedprod} after this substitution.
+
+In characteristic two, $x\partial_x$ kills $(1+x^r)^2$. Positive
+$v$-degree removes the logarithmic derivative of $E(x)^3$. Therefore,
+for every $j>0$,
+\begin{equation}\label{eq:dilate}
+ [v^j]\W(v,x)=\sum_{\substack{r\ge1\\r\text{ odd}}}
+       \left(\frac{x^r}{(1+x^r)^2}\right)^j.
+\end{equation}
+For odd $N$ and $j=2b+1$, expansion of $(1+x^r)^{-2j}$ gives
+\begin{equation}\label{eq:binmark}
+ A(N,2b+1)=\sum_{d\mid N}\mu_b(d),\qquad
+ \mu_b(d)=\binom{(d-1)/2+b}{2b}\pmod2,
+\end{equation}
+with a zero binomial coefficient when its upper entry is less than its
+lower entry. All divisors here are positive. Formula \eqref{eq:dilate}
+continues to hold at even $N$; the simpler divisor form
+\eqref{eq:binmark} is used only at odd $N$.
+
+\subsection{Gray marks and signed decoding}
+For odd $d$, put $a=(d-1)/2$ and
+$g_i(d)=\operatorname{bit}_i(a)+\operatorname{bit}_{i+1}(a)$ in $\F_2$.
+If $[u,h]$ runs over the maximal consecutive runs of one-bits of $b$, then
+\begin{equation}\label{eq:run}
+ \mu_b(d)=\prod_{[u,h]}\left(g_h(d)
+                 \prod_{i=u}^{h-1}(1+g_i(d))\right).
+\end{equation}
+Here the empty product for $b=0$ is one. To verify the identity, apply
+Lucas' binary criterion to $\binom{a+b}{2b}$. At the first selected
+position of a run the incoming carry is zero. Addition produces the
+carry $a_u$. At each interior selected position, the required output
+one forces the next $a$-bit to equal that carry and preserves it. At the
+first zero-bit above the run, the required output one forces the opposite
+$a$-bit and resets the carry. This proves exactly the equalities and
+inequality in \eqref{eq:run}, including runs separated by one zero.
+Lucas' criterion itself follows by comparing coefficients in
+$(1+X)^m=\prod_{i:\operatorname{bit}_i(m)=1}(1+X^{2^i})$ over $\F_2$.
+
+A singleton $b=2^i$ gives $g_i$. Two nonadjacent one-bits give $g_i g_j$.
+For adjacent bits $i,i+1$, the raw mark is $(1+g_i)g_{i+1}$, so adding
+the upper singleton gives $g_i g_{i+1}$.
+
+For $k\ge3$, the first $k-2$ Gray marks determine $d\bmod2^k$ up to
+sign. Indeed the lowest $k-1$ bits of $a$ are recovered by choosing the
+top one and successively solving $a_i=g_i+a_{i+1}$. The two choices
+complement all these bits, which sends $2a+1$ to its negative modulo
+$2^k$.
+
+For $N=pq$ with distinct odd primes, query all $k-2$ singleton marks and
+remove the known contributions of $1$ and $N$, separately. The result
+is the XOR of the two Gray words. If some coordinate $r$ is one, query
+the $k-3$ pairs containing $r$, converting adjacent pairs to products as
+above, and remove the known-divisor contributions. Since exactly one
+factor has $g_r=1$, these products reveal every coordinate of that
+factor's Gray word. Its partner is obtained by the XOR already known.
+The two words give at most four signed residues, including the larger
+factor's residue modulo $2^k$.
+
+If every singleton difference is zero, then $p\equiv q$ or
+$p\equiv-q\pmod{2^k}$. Consequently one of $N,-N$ is a square modulo
+$2^k$. Exactly one has residue $1\pmod8$, and a unit square has at most
+four square roots modulo $2^k$. They are found by binary lifting: from
+each root modulo $2^u$, test its two lifts modulo $2^{u+1}$. This list
+again contains the required factor residue. This collision case uses
+no pair queries. Thus at most $2(k-2)$ bits suffice. The next section
+proves that $k=\lfloor n/4\rfloor$ is enough; finitely many smaller
+inputs are handled directly. Conversely, given the factors, evaluate
+\eqref{eq:run} on at most four divisors, proving the reverse direction
+of Theorem~\ref{th:fixed}. At an even index every queried positive odd
+marker coefficient is zero by \eqref{eq:dilate}; squares use their three
+distinct divisors. Bounded input lengths can be evaluated directly.
+
+\section{Exact quarter precision for every factor balance}\label{sec:lattice}
+The following lemma states the precise use of the classical
+unknown-divisor small-root method. It does not assume that $p,q$ are
+close in size or that a factor-size parameter is supplied.
+
+\begin{lemma}\label{lem:quarter}
+Let $N=pq$ be odd with primes $p\le q$, let $n\ge32$, and let
+$k=\lfloor n/4\rfloor-b\ge1$, where $b\ge0$ is an integer.
+Given an explicit list $\mathcal R\subset[0,2^k)$ containing
+$q\bmod2^k$, deterministic recovery costs
+$|\mathcal R|\,2^b\poly(n)$ bit operations. Every proposed factor is
+certified by exact division.
+\end{lemma}
+\begin{proof}
+Try each $r\in\mathcal R$ and
+$t=\lfloor(n-1)/2\rfloor,\ldots,n-1$. The true value
+$t=\lfloor\log_2q\rfloor$ occurs in this range. Put $\beta=t/n$ and
+\[
+ X=2^{\lfloor t^2(n-1)/n^2\rfloor-3},\qquad
+ B=2^{t+1-k}.
+\]
+These are obtained by exact integer operations. For $n\ge32$ the
+exponent of $X$ is nonnegative, and
+\begin{equation}\label{eq:xbounds}
+ \frac{N^{\beta^2}}{32}<X\le\frac{N^{\beta^2}}8,
+ \qquad B<2^{b+3}N^{\beta^2}.
+\end{equation}
+For the second inequality, use $n-1\le\log_2N<n$ and
+$t-n/4-t^2/n=-(t-n/2)^2/n$. Hence fewer than
+$2^{b+8}$ intervals $[aX,(a+1)X)$ cover $[0,B)$.
+
+For the correct $r,t$, the integer $z=(q-r)/2^k$ lies in this range,
+and $q>N^\beta$. In the interval containing $z$, let $u=z-aX$ and
+\[
+ f_a(U)=U+c_a,\qquad
+ c_a\equiv aX+r(2^k)^{-1}\pmod N,\quad 0\le c_a<N.
+\]
+Then $0\le u<X$ and $q\mid f_a(u)$. In dimension $n$ form the
+integer lattice spanned by coefficient vectors of $G_i(XU)$, where
+\[
+ G_i(U)=
+ \begin{cases}
+ N^{t-i}f_a(U)^i,&0\le i<t,\\
+ U^{i-t}f_a(U)^t,&t\le i<n.
+ \end{cases}
+\]
+The basis is triangular and has determinant
+\[
+ \Delta=N^{t(t+1)/2}X^{n(n-1)/2}.
+\]
+All $G_i(u)$ are divisible by $q^t$. LLL with parameter $3/4$
+\cite{lll} gives a nonzero integer combination $g$ satisfying
+\[
+ |g(u)|\le\sqrt n\,\|g(XU)\|_2
+       \le\sqrt n\,2^{(n-1)/4}\Delta^{1/n}.
+\]
+Using the upper bound for $X$ in \eqref{eq:xbounds}, the binary logarithm
+of this last expression divided by $N^{\beta t}$ is at most
+\[
+ -\frac{5(n-1)}4+\frac{\log_2n}{2}
+   +\frac{\beta(1-\beta)}2\log_2N
+ \le-\frac{5(n-1)}4+\frac{\log_2n}{2}+\frac n8<0.
+\]
+Thus $|g(u)|<N^{\beta t}<q^t$, while $q^t\mid g(u)$, so $g(u)=0$
+over $\Z$. Extract all integer roots of the nonzero polynomial $g$
+by deterministic rational polynomial factorization \cite{lll}. For
+each root $0\le u<X$, test
+$Q=r+2^k(aX+u)$ by $1<Q<N$ and $Q\mid N$.
+
+The lattice dimension is $n$, the basis entries have $O(n^2)$ bits,
+and its polynomial degrees are below $n$. LLL and rational polynomial
+factorization therefore take polynomial bit time. There are $O(n)$
+trials for $t$ and fewer than $256\cdot2^b$ translates per trial.
+All unsuccessful trials merely reject candidate factors, proving the
+claimed bound and correctness.
+\end{proof}
+Taking $b=0$ and the constant-size list from Section~\ref{sec:fixed}
+completes Theorem~\ref{th:fixed}. The explicit lattice proof records the
+constant-factor slack at the quarter threshold; it introduces no new
+small-root bound.
+
+\section{One marker order at one dyadic precision}\label{sec:single}
+Let $D_0(v)=0$, $D_1(v)=v$ and
+$D_{c+1}(v)=vD_c(v)+D_{c-1}(v)$ over $\F_2$. Then
+\[
+ D_c(Z+Z^{-1})=Z^c+Z^{-c},\qquad
+ D_d(D_c(v))=D_{cd}(v).
+\]
+For each input length set
+\begin{equation}\label{eq:singleparameters}
+ k=\lfloor n/4\rfloor+2,\quad M=2^k,\quad T=M/2,
+ \quad j_*=1+M/4.
+\end{equation}
+The oracle takes $(N,c)$, with $c$ odd and $1\le c<M$, and returns
+\begin{equation}\label{eq:singleoracle}
+ B(N,c)=[v^{j_*}x^N]\W(D_c(v),x).
+\end{equation}
+Here $k,M,j_*$ are determined from $N$ and need not be repeated in
+the query. The same base $\W$ is used throughout, while its substitution
+changes with $c$. There is an $O(\log c)$-gate circuit for the pair
+$(D_c,D_{c+1})$, using
+$D_{2s}=D_s^2$ and $D_{2s+1}=D_sD_{s+1}+v$.
+This succinct input convention does not price dense expansion or
+extraction of the coefficient in \eqref{eq:singleoracle}.
+
+\begin{theorem}\label{th:single}
+Every semiprime can be factored from a deterministic nonadaptive list
+of $Q(n)=\poly(n)$ queries to \eqref{eq:singleoracle}, with polynomial
+additional bit work. The multiplier list depends only on $n$.
+The marker degree $j_*$, precision $M$, and index $N$ stay fixed across
+the list. Full query writing costs $O(nQ(n))$ bits and the oracle returns
+$Q(n)$ bits. The total cost with a uniform coefficient evaluator is
+$O(Q(n)C(n))+\poly(n)$. Given the factors, each answer is computable in
+polynomial time. No such evaluator without the factors is supplied.
+\end{theorem}
+
+\subsection{The coefficient as a product of two half-waves}
+For the proof of Theorem~\ref{th:single}, preprocess even semiprimes and
+squares by division or an exact square root, and handle $n<64$ directly.
+We henceforth consider distinct odd primes and $n\ge64$.
+For odd $N$, logarithmic differentiation of the first product in
+\eqref{eq:fixedprod} gives the polynomial identity
+\begin{equation}\label{eq:dickdiv}
+ [x^N]\W(v,x)=\sum_{d\mid N}(1+D_d(v)).
+\end{equation}
+For odd $e$ define
+\[
+ H_M(e)=\ind_{[M/4,\,3M/4)}(e\bmod M).
+\]
+The coefficient $[v^{j_*}]D_e(v)$ equals $H_M(e)$. To see this directly,
+the Dickson recurrence gives
+\[
+ \sum_{a\ge0}D_{2a+1}(v)y^a
+ =\frac{v(1+y)}{1+v^2y+y^2}
+ =\frac{v}{1+y}\sum_{b\ge0}
+       \left(\frac{v^2y}{(1+y)^2}\right)^b.
+\]
+Taking $[v^{2b+1}y^a]$ gives $\binom{a+b}{2b}\pmod2$.
+The singleton
+$b=2^{k-3}$ gives the XOR of the two highest bits of $e\bmod M$.
+This XOR is exactly the middle-half indicator.
+
+Consequently, for distinct odd $p,q$, one answer, corrected by the known
+terms $H_M(c)+H_M(cN)$, gives $H_M(cp)+H_M(cq)$. With $c=2l+1$ define
+\begin{equation}\label{eq:signal}
+ f(l)=(-1)^{H_M((2l+1)p)+H_M((2l+1)q)},\qquad l\in\Z/T\Z.
+\end{equation}
+Let $h(a)$ be $-1$ on $[T/4,3T/4)$ and $+1$ elsewhere in $\Z/T\Z$.
+Since $((2l+1)d-1)/2=ld+(d-1)/2\pmod T$ for odd $d$,
+\[
+ f(l)=h(pl+(p-1)/2)\,h(ql+(q-1)/2).
+\]
+All oracle observations are exact signs; the following Fourier analysis
+is a classical reconstruction computation over $\C$.
+
+\subsection{Deterministic Fourier listing in the bit model}\label{sec:sft}
+We record the power-of-two specialization of deterministic significant
+Fourier recovery. The one imported construction is the explicit biased-set
+theorem stated in Akavia, Section~3.2, Fact~1 \cite{akavia10}: for every
+$q$ and rational $\varepsilon>0$, an $\varepsilon$-biased set in
+$\Z/q\Z$ can be constructed deterministically with size and construction
+time polynomial in $\log q$, $1/\varepsilon$, and the encoding length
+of the rational $\varepsilon$. Bias means that the
+absolute value of the average of every nontrivial character is at most
+$\varepsilon$. This is an established construction, not a new result here.
+The following proof makes the query schedule and rounding explicit.
+
+\begin{lemma}\label{lem:sft}
+Let $T=2^m$, $f:\Z/T\Z\to\{-1,1\}$, and let the supplied integer
+$W_0\ge\|\widehat f\|_1$. For rational $0<\delta\le1$ of binary
+encoding length $\lambda_\delta$, a deterministic
+algorithm lists every frequency with $|\widehat f(z)|\ge\delta$ in
+$\poly(m,W_0,1/\delta,\lambda_\delta)$ bit time, using a fixed sample set of that
+size depending only on $T,W_0,\delta$. Its output list has at most
+$4/\delta^2$ entries. No exact complex arithmetic is required.
+\end{lemma}
+\begin{proof}
+Put $\varepsilon=\delta^2/(64W_0^2)$. Construct an
+$\varepsilon$-biased set $A\subset\Z/T\Z$ and such a set
+$B_s\subset\Z/2^s\Z$ for $1\le s\le m$. Query in advance all points
+\[
+ \mathcal S=\bigcup_{s=1}^{m}
+ \{x+(T/2^s)b\pmod T:x\in A,\ b\in B_s\}.
+\]
+The size is at most $|A|\sum_s|B_s|$. All construction residues have
+$O(m)$ bits. The cited construction uses polynomially many elementary
+integer operations on polynomial-size integers, so its cost is a bit
+cost, not an oracle for all characters of this exponentially large group.
+
+For a class $a\pmod{2^s}$ let
+$E_s(a)=\sum_{z\equiv a\ (2^s)}|\widehat f(z)|^2$.
+The projection
+\[
+ P_{s,a}(x)=2^{-s}\sum_{b=0}^{2^s-1}
+   f(x+(T/2^s)b)\exp(-2\pi iab/2^s)
+\]
+keeps exactly these Fourier modes and has squared normalized $L_2$
+norm $E_s(a)$. Replace the full $b$-average by the average over $B_s$,
+calling the result $G_{s,a}(x)$. The bias bound gives
+$\|G_{s,a}-P_{s,a}\|_\infty\le\varepsilon W_0$.
+Both functions have magnitude at most one, so their squared norms
+differ by at most $2\varepsilon W_0$. Also
+$\|\widehat G_{s,a}\|_1\le W_0$. Averaging $|G_{s,a}|^2$ over $A$
+instead of the whole group introduces error at most
+$\varepsilon W_0^2$, by expanding into pairs of Fourier characters.
+Thus
+\[
+ e_s(a)=\frac1{|A|}\sum_{x\in A}|G_{s,a}(x)|^2,
+ \qquad |e_s(a)-E_s(a)|\le3\varepsilon W_0^2.
+\]
+
+For a finite bit implementation, replace each phase in the displayed
+definition of $G$ by a complex dyadic rational with absolute error at
+most $\eta=\delta^2/64$. The average changes by at most $\eta$, and
+its squared magnitude by at most $2\eta+\eta^2\le3\eta$. Evaluate all
+subsequent averages and squares exactly as rational operations. The
+resulting estimate $\widetilde E_s(a)$ satisfies
+\[
+ |\widetilde E_s(a)-E_s(a)|
+ \le3\varepsilon W_0^2+3\eta
+ =\frac{3\delta^2}{32}<\frac{\delta^2}{8}.
+\]
+Compute $ab\bmod2^s$ before phase approximation. Certified rational
+approximations to sine and cosine on $[0,2\pi]$ take polynomial time
+in $m+\log(1/\eta)$; for example, Machin's arctangent formula for $\pi$
+and Taylor series with remainder bounds suffice. Use a common dyadic
+denominator for phases. Every sum, average and square then has
+polynomial bit length. No decision depends on resolving an exact
+real-number equality at a threshold.
+
+Start with the sole class modulo one. At level $s$ test both extensions
+of each retained class and retain those with
+$\widetilde E_s(a)\ge\delta^2/2$. Every class containing a
+$\delta$-large coefficient has energy at least $\delta^2$ and survives.
+Every retained class has energy at least $3\delta^2/8$, in particular
+at least $\delta^2/4$. At any fixed level the classes partition the
+Fourier spectrum, whose total energy is one by Parseval. At most
+$4/\delta^2$ classes survive, and at most $8m/\delta^2$ are tested.
+At level $m$ these classes are individual frequencies. The sampling
+was fixed before any of these computations, completing the proof.
+\end{proof}
+
+\subsection{Large harmonics or a short modular relation}
+Use normalized Fourier coefficients
+$\widehat h(u)=T^{-1}\sum_a h(a)\exp(-2\pi iua/T)$, and write
+$|u|_T$ for the least absolute residue. A finite geometric sum gives
+\begin{equation}\label{eq:halfFourier}
+ \widehat h(u)=0\ (u\text{ even}),\quad
+ |\widehat h(u)|=\frac{2}{T|\sin(\pi u/T)|}\le\frac1{|u|_T}
+ \ (u\text{ odd}),\quad
+ |\widehat h(\pm1)|\ge\frac2\pi.
+\end{equation}
+Thus $\|\widehat h\|_1\le2(1+\ln T)$ and
+$\|\widehat f\|_1\le4(1+\ln T)^2\le4(k+1)^2$.
+The known integer $W_0=4(k+1)^2$ can be used in
+Lemma~\ref{lem:sft}, with $\delta=3/10$.
+
+Put $R=64(k+1)$; our $n\ge64$ assumption gives $T>4R$.
+Fix $\sigma\in\{1,-1\}$ and let
+$z_\sigma=p+\sigma q\pmod T$. In the convolution formula for
+$\widehat f(z_\sigma)$, the harmonic pair $(1,\sigma)$ contributes
+a term of magnitude at least $4/\pi^2$; translations only change phases.
+The total absolute contribution of all pairs $(u,v)$ with
+$up+vq=z_\sigma$ and either $|u|_T>R$ or $|v|_T>R$ is at most
+\[
+ \frac{2\|\widehat h\|_1}{R}\le\frac1{16}.
+\]
+Indeed each $u$ has exactly one partner $v$ and conversely, because
+$p,q$ are units modulo $T$. If $(1,\sigma)$ is the only odd pair
+with $|u|_T,|v|_T\le R$, it follows that
+$|\widehat f(z_\sigma)|\ge4/\pi^2-1/16>3/10$.
+Otherwise a second such pair satisfies
+\begin{equation}\label{eq:shortrelation}
+ Ap+Bq=0\pmod T,\qquad A=u-1,\quad B=v-\sigma.
+\end{equation}
+Both integers $A,B$ are nonzero. For example, if $A=0$, then
+$Bq=0\pmod T$ with $|B|<T$, forcing $B=0$ and the excluded original
+pair. Their absolute values are at most $R+1<T$.
+
+\subsection{The two reconstruction branches}
+Compute the Fourier list $\mathcal L$ from the fixed sample set of
+Lemma~\ref{lem:sft}; it contains every coefficient of magnitude at
+least $3/10$. Run both following branches.
+
+\begin{enumerate}
+\item For every ordered pair $z_+,z_-\in\mathcal L$, solve
+$2x=z_++z_-\pmod T$. When solvable this has two solutions. Keep the
+odd ones and adjoin $Nx^{-1}\pmod T$. If both true frequencies
+$p+q,p-q$ occur in $\mathcal L$, this includes both factor residues.
+\item For every $\sigma\in\{\pm1\}$ and every bounded odd pair
+$-R\le u,v\le R$, form $A=u-1,B=v-\sigma$, excluding zeros.
+Keep only pairs with equal valuations $v_2(A)=v_2(B)=g$.
+They include any genuine relation \eqref{eq:shortrelation}, since
+unequal valuations could not sum to zero modulo $T$ after
+multiplication by odd factors. Put $A'=A/2^g,B'=B/2^g$ and solve
+\[
+ x^2=-B'N(A')^{-1}\pmod{T/2^g}.
+\]
+Find all unit roots by binary lifting and then take all $2^g$ lifts
+of each to modulus $T$. Adjoin their complementary residues
+$Nx^{-1}$. A genuine relation yields the true residue $p\pmod T$.
+There are at most four roots at each modulus at least eight, and
+$2^g\le R+1$; the smaller moduli are enumerated directly.
+\end{enumerate}
+The first branch succeeds when both target frequencies are large.
+If either is not large, the second branch succeeds by the preceding
+dichotomy. It is run unconditionally, so it does not require detecting
+which unknown harmonic cancelled. Reduce the resulting polynomial-size
+candidate list modulo $T/2=2^{\lfloor n/4\rfloor}$ and apply
+Lemma~\ref{lem:quarter} with $b=0$. Every output is certified by exact
+division. This proves correctness on every promised input.
+
+\subsection{Resources and conditioning}
+Let $m=\log_2T=k-1$. In Lemma~\ref{lem:sft}, write $A$ for its
+whole-group biased set and $B_r$ for its $r$th subgroup sample.
+The number of distinct oracle calls is at most
+\begin{equation}\label{eq:qcost}
+ Q(n)\le |A|\sum_{r=1}^{m}|B_r|=\poly(n),
+\end{equation}
+with bias parameter an explicitly specified inverse polynomial in
+$W_0=O(n^2)$. Constructing these sets and all their $O(n)$-bit sample
+indices costs polynomial bit time. Fourier filtering uses a polynomial
+number of averages of bounded values, with a fixed safety margin for
+retaining every large coefficient and bounding the list size; the
+rational precision is specified in the lemma.
+The short-relation branch has $O(R^2)$ pairs and $O(R)$ root lifts per
+pair, hence at most $O(R^3)$ candidates before deduplication. Integer
+arithmetic, square-root lifting and the quarter-precision lattice
+decoder all have polynomial bit cost. Distinct odd factors answer a
+query by the four values $H_M(c),H_M(cp),H_M(cq),H_M(cN)$.
+For an odd prime square use its three distinct divisors $1,p,p^2$ in
+\eqref{eq:dickdiv}. At even $N$, \eqref{eq:dilate} shows that
+$[x^N]\W$ has only even powers of $v$, a property preserved by Dickson
+substitution. Therefore $B(N,c)=0$ when $n\ge4$, since $j_*$ is odd;
+the remaining even semiprimes $4,6$ also give zero by direct expansion.
+The degree and precision are fixed only within a given input length.
+Neither the circuit size of $D_c$ nor the polynomial size of the
+sample list is a coefficient-evaluation bound.
+
+\section{Scalar coefficients at small prime levels}\label{sec:scalar}
+For an odd prime $\ell$ and $1\le a\le(\ell-1)/2$, set
+\begin{equation}
+ \Theta_{\ell,a}(x)=\sum_{j\in\Z} x^{\ell j(j-1)/2+aj},
+ \qquad
+ \bit(N;\ell,a)=[x^N]\frac{x\Theta'_{\ell,a}(x)}{\Theta_{\ell,a}(x)}
+ \quad\text{in }\F_2. \label{eq:bit}
+\end{equation}
+The exponent increases to infinity in both directions. Only $j=0$ gives
+the constant term, so division is defined in $\F_2[[x]]$. The semiprime oracle
+takes a binary-encoded triple $(N,\ell,a)$, where $N$ has two prime factors counted
+with multiplicity, $\ell$ is an odd prime, and $1\le a\le(\ell-1)/2$. It returns
+the single bit $\bit(N;\ell,a)$. Write $n=\lfloor\log_2N\rfloor+1$.
+\begin{theorem}\label{th:main}
+On the semiprime promise, computing the factorization and answering
+\eqref{eq:bit} are deterministic polynomial-time oracle-equivalent.
+The reconstruction fixes $N$ and varies $(\ell,a)$ over levels $\ell=O(n)$.
+It uses $O(n^2)$ output bits in total, $O(n^3)$ bits to write all full query
+triples, and polynomial additional bit work. The reverse direction uses one
+factorization. The bounds cover every semiprime.
+\end{theorem}
+The entire query list can be prepared before its first answer is read. Given
+the factors, each answer takes polynomial time in $n+\log\ell$.
+
+
+\textit{A semiprime example.} At $N=77$, remove the contributions of $1,77$
+from the computed class parities. Level $3$ vanishes since $7\equiv-11\pmod3$.
+\begin{center}\small
+\begin{tabular}{@{}rcc@{}}\toprule
+$\ell$ & Visible class representatives & $(a+77/a)^2\bmod\ell$\\\midrule
+5 & $1,2$ & 4\\
+13 & $2,6$ & 12\\
+17 & $6,7$ & 1\\
+19 & $7,8$ & 1\\\bottomrule
+\end{tabular}
+\end{center}
+The product $20{,}995>78^2$ suffices. CRT gives $324$, hence $s=18$,
+$s^2-4N=16$, and factors $7,11$.
+
+\subsection{From divisor parities to an integer trace}
+Jacobi's triple product, specialized to base $x^\ell$ and marker $x^a$,
+gives the following identity after reduction modulo two \cite{jacobi,frye}:
+\[
+ \Theta_{\ell,a}(x)=
+ \prod_{\substack{k\ge1\\k\bmod\ell\,\in\{0,a,-a\}}}(1+x^k).
+\]
+The three residue classes are disjoint. One can differentiate finite
+truncations and then take any fixed coefficient. A factor $1+x^k$
+contributes $k\sum_{j\ge1}x^{kj}$ to the logarithmic derivative multiplied
+by $x$. Hence for \emph{all} positive $N$,
+\begin{equation}
+ \bit(N;\ell,a)=\sum_{\substack{k\mid N\\ k\ {\rm odd}}}
+ \ind_{\{0,a,-a\}}(k\bmod\ell)\pmod 2.                  \label{eq:all}
+\end{equation}
+In particular, even indices retain exactly the odd-divisor information.
+The coefficient of $\Theta$ itself can be found by solving a quadratic in
+$j$. Formula \eqref{eq:bit} asks for the quotient coefficient.
+
+\textit{Prime supply.} Write $P(L)=\prod_{s\le L,\ s\ {\rm prime}}s$.
+For integer $L\ge2$, a largest coefficient of $(1+X)^{L-1}$ is at least
+$2^{L-1}/L$ and divides $\operatorname{lcm}(1,\ldots,L)$: in the factorial
+valuation of the binomial coefficient, each prime-power summand is zero or
+one. Extra powers in the lcm come from primes $\le\sqrt L$ with total
+contribution at most $L^{\sqrt L}$. Thus $\log_2 P(L)\ge
+L-1-(1+\sqrt L)\log_2 L$. To exceed any specified $B\ge2$ with
+the product of odd primes, a scan stops at $O(1+\log B)$.
+This also supplies a stopping rule for the finite small cases.
+
+\textit{Proof of Theorem \ref{th:main}.}
+Return $(2,N/2)$ on an even semiprime and $(\sqrt N,\sqrt N)$ on a square.
+For distinct odd $p,q$, select consecutive odd primes until their product
+exceeds $4N^4$. If a selected prime divides $N$, division finishes.
+At every other level request all $\bit(N;\ell,a)$ and toggle the contributions
+of the two known divisors $1,N$, separately even when they coincide.
+The corrected support consists of the two classes $\{\pm p\},\{\pm q\}$
+when distinct and is empty precisely for $\ell\mid(p^2-q^2)$. Every visible
+representative $a$ then gives
+\[
+       (a+N a^{-1})^2 \equiv (p+q)^2 \pmod\ell.
+\]
+The discarded prime product divides $|p^2-q^2|<N^2$. The surviving product
+exceeds $4N^2>(p+q)^2$. Ordinary CRT gives the unique nonnegative residue
+in range, hence the integer $(p+q)^2$. With $s=p+q$, the factors are
+$(s\pm\sqrt{s^2-4N})/2$. Both roots and the final multiplication are exact.
+Conversely, known factors give \eqref{eq:all} by testing at most four
+distinct divisors, including the even and square cases.
+
+The largest prime is $O(n)$, so even counting all possible levels and
+classes gives $O(n^2)$ one-bit answers. Repeating the $n$-bit index in
+each triple costs $O(n)$ bits per query and $O(n^3)$ input bits in total.
+The prime product has $O(n)$ bits including the overshoot. Trial primality
+tests of the small levels, array scans, modular inversions, successive CRT
+and integer roots all fit a conservative $O(n^4)$ additional bit bound
+with schoolbook arithmetic. With evaluator cost $C(n)$ at these levels
+the resulting bound is $O(n^4+n^2 C(n))$.\hfill$\square$
+
+\section{Odd-order divisor words and packed theta coefficients}\label{sec:odd}
+A second oracle forgets the entire $2$-primary part of each residue.
+Let $\ell-1=hd$ with $h$ a power of two and $d$ odd, and let $H$ be the
+unique subgroup of order $h$ in $\F_\ell^\times$. On $\ell\nmid N$, its value is
+\begin{equation}
+ W_\ell(N)=\sum_{b\mid N}[bH]\;\in\;
+ \F_2[\F_\ell^\times/H].                                  \label{eq:word}
+\end{equation}
+Brackets are coset basis vectors. Specify coordinates by ordering cosets
+by least positive representative. A returned word consists of $d$ bits.
+No discrete logarithms are part of the oracle input.
+\begin{theorem}\label{th:odd}
+On distinct odd semiprimes, the word \eqref{eq:word} is polynomial-time
+oracle-equivalent to factoring, for the polynomial-size auxiliary levels
+specified below. One word per selected prime suffices. A single coefficient
+of the Euler product in Section~\ref{sec:euler} at that level is equivalent
+to the word.
+\end{theorem}
+\begin{proof}
+For $n$ sufficiently large put $L=n^2$, and take $K$ to be the least
+power of two at least $8\lceil\log_2 L\rceil$. Retain primes $n<\ell\le L$
+for which $h\le K$, so $h\mid K$. Every odd prime rejected for
+$h>K$ is $1\pmod {2K}$. The rejected log-product is at most
+$(L/(2K)+1)\log_2 L\le L/16+\log_2 L$. The primes up to $n$ cost at
+most $n\log_2 L$. The preceding prime bound leaves a log-product
+$\Omega(L)>1+nK$. Stop once the product exceeds $2N^K$.
+If the tested range is insufficient, factor by trial division: the
+inequality proves this branch occurs for only finitely many input sizes.
+A nontrivial gcd with a selected prime also finishes.
+
+Subtract $[H]+[NH]$ in \eqref{eq:word}. If two classes survive, choose
+either. If none survives, the classes of the two unknown factors agree;
+their common class is the unique square root of $NH$ in the odd-order
+quotient, namely $(NH)^{(d+1)/2}$. This also covers $d=1$. For any
+representative $u$ of the resulting class,
+\[
+ y=u^K\bmod\ell\ \in\{p^K,q^K\}\bmod\ell,\qquad
+ y+N^K y^{-1}\equiv p^K+q^K\pmod\ell .
+\]
+Multiplication by an element of $H$ cannot affect $u^K$. CRT recovers
+$S=p^K+q^K<2N^K$. The two integer roots of $X^2-SX+N^K$ are
+$p^K,q^K$. Take $\log_2 K$ exact square roots of each, then verify
+the product. Conversely, four coset lookups give the entire word on the
+semiprime promise.
+\end{proof}
+There are $O(n)$ queries: before the last prime their product is at most
+$2N^K$, and each prime exceeds $n$. At most $O(n^3)$ output bits are read.
+One can enumerate $H$ by testing $u^h=1$ in $\F_\ell^\times$ and enumerate
+its cosets by multiplication. The largest CRT intermediates and quadratic
+discriminant have $O(n\log n)$ bits. Scanning $n^2$ potential primes by trial
+division, constructing these tables, and performing ordinary CRT and
+integer root extraction all cost polynomially many bit operations.
+
+\subsection{One Euler coefficient for the orbit word}\label{sec:euler}
+Put $A_\ell=\F_2[Z]/(\Phi_\ell(Z))$, represented in its polynomial basis
+with $\ell-1$ bits. This algebra may split into several fields. For any even
+subgroup $H\subseteq\F_\ell^\times$ of order $h$, choose one element of each
+pair $\{a,-a\}$ in $H$, and write
+\[
+ J(U,x)=\sum_{j\in\Z} U^j x^{j(j-1)/2},\qquad
+ P_H(x)=\prod_{a\in H/\{\pm1\}}\frac{J(Z^a,x)}{1+Z^a}.
+\]
+Every $1+Z^a$ is a unit: the nontrivial $\ell$th roots have order $\ell$.
+Each normalized series has constant one, and interchanging $a,-a$ leaves
+it unchanged by replacing $j$ with $1-j$. Put $E(x)=\prod_{k\ge1}(1+x^k)$.
+Jacobi's product gives
+\[
+ P_H(x)=E(x)^{h/2}\prod_{k\ge1} C_H(x^k),\qquad
+ C_H(Y)=\prod_{a\in H}(1+Z^aY).
+\]
+For $m>0$, the full coefficient, including exceptional indices, is
+\begin{equation}
+ [x^m]\frac{xP_H'(x)}{P_H(x)}
+ =\sum_{\substack{k\mid m\\k\ {\rm odd}}}
+ \left(\frac h2+\sum_{a\in H} Z^{a m/k}\right)\quad\text{in } A_\ell .
+ \label{eq:packed}
+\end{equation}
+Indeed the term $x^{kj}$ from $1+Z^a x^k$ has logarithmic-derivative
+weight $kZ^{aj}$ in characteristic two. The unmarked factors supply the
+constant $h/2$ in the summand. For odd $m$ their net contribution is
+$(h/2)\ind_{m\text{ square}}$. Thus at a distinct odd semiprime
+$N$ coprime to $\ell$ the answer is $\sum_{b\mid N}\sum_{a\in H} Z^{ab}$.
+
+To decode, map $\F_2[Z]/(Z^\ell-1)$ onto $A_\ell$. Its kernel as a vector
+space is spanned by $1+Z+\cdots+Z^{\ell-1}$, whose coefficient sum is one.
+Each orbit indicator has even coefficient sum since $h$ is even. Of the two
+possible lifts of an answer exactly one has even coefficient sum. In this
+lift, the orbit indicators are disjoint, so reading one entry per orbit
+recovers \eqref{eq:word}. Conversely, placing each bit on every residue
+in its orbit and reducing modulo $\Phi_\ell$ gives the coefficient.
+This proves the last assertion of Theorem~\ref{th:odd}. The proof uses the
+full algebra. A value at an unspecified single root of $\Phi_\ell$ does not
+provide its full list of coordinates.
+
+Here $\deg C_H=h\le K=O(\log n)$ in the common-power construction.
+Multiplying its $h$ binomials takes $O(h^2\ell)$ bit operations with cyclic
+shifts in the length-$\ell$ representation before reducing. No coefficient
+of index $N$ is thereby evaluated. A quadratic choice is also sufficient.
+Take $H=\{\pm1\}$ at every odd prime. The local polynomial is
+$1+(Z+Z^{-1})Y+Y^2$ and the signed support gives Theorem~\ref{th:main}'s
+trace. If the \emph{maximal} odd quotient is prescribed, the primes
+$\ell\equiv3\pmod4$ have $h=2$ already. Their log-product up to $t$ is
+asymptotic to $t/2$ (natural logarithms) \cite{bennett}. Scanning to $O(n)$
+therefore suffices with $K=2$ and threshold $2N^2$. The common-power proof
+also covers varying kernels using only the elementary prime estimate.
+
+\section{Recovering more than two prime factors}\label{sec:general}
+The same bits give a stronger conclusion on integers with comparatively
+few divisors. The reconstruction uses the collision filtering and symmetric
+polynomials of Garg and Schost \cite{gs}. The particular support to recover
+here is the set of \emph{squared odd divisors}. This both removes the signs
+and gives a certificate for terminating without a divisor-count bound.
+\begin{theorem}\label{th:general}
+Let $M$ be the odd part of $N\ge1$ and let $t=\tau(M)$ be its number of
+positive divisors. There is a deterministic algorithm, requiring no
+prior knowledge of $t$, which recovers the complete prime factorization
+of $N$ in $\operatorname{poly}(n,t)$ bit operations outside the oracle.
+Here the oracle takes any positive integer $N$ in \eqref{eq:bit}.
+The algorithm uses $O(n^2t^4)$ one-bit queries, all at $N$, with
+$\ell=O(nt^2)$. In particular the overhead is polynomial in $n$ on
+integers with a fixed upper bound on the number of distinct prime factors.
+\end{theorem}
+\begin{proof}
+Remove powers of two by division. If $M=1$, return. At each stage
+$T=2,4,8,\ldots$, collect consecutive odd primes and stop as soon
+as the product of \emph{all} collected primes exceeds
+\[
+ B_T=2M (1+M^2)^{T^2+T+1}.
+\]
+This product includes the primes dividing $M$. Omit those levels only
+when issuing queries. At each remaining level read all class bits.
+By \eqref{eq:all} a class is visible exactly when it contains an odd
+number of divisors of $M$. Let $r$ be the largest number of visible classes
+and keep the levels attaining $r$. If none exist, $r=0$, or $r>T$, go to
+the next stage. At each kept level form
+\[
+ F_\ell(X)=\prod_{a\ {\rm visible}}(X-a^2)\in\F_\ell[X].
+\]
+The $a^2$ are distinct. Lift coefficients simultaneously by CRT to
+centered integers with leading coefficient one, obtaining $F\in\Z[X]$.
+If the kept product is $\le2(1+M^2)^r$, proceed directly to the next stage.
+
+For $T\ge t$, the product of the prime levels dividing $M$ or causing a
+collision divides the positive integer
+\[
+ D=M\!\prod_{u<v\,;\ u,v\mid M}(v^2-u^2)
+ \ \le\ M(1+M^2)^{\binom t2}.
+\]
+Here and below divisors are positive. The product of all other levels thus
+exceeds $2(1+M^2)^t$. At those levels exactly $t$ classes are visible;
+at a collision strictly fewer can be visible, even if an odd-sized cluster
+survives. Consequently the maximal-support test selects precisely the
+collision-free levels among those coprime to $M$. Every coefficient of
+$\prod_{u\mid M}(X-u^2)$ has magnitude at most
+$\prod_{u\mid M}(1+u^2)\le(1+M^2)^t$. The centered lifts therefore
+recover this integer polynomial exactly.
+
+At any stage reaching root recovery, choose a kept prime $\ell$. Even when
+$T<t$, coefficientwise CRT gives $F\bmod\ell=F_\ell$. This monic polynomial
+has distinct roots $a^2$ at the visible representatives, so $F'(a^2)\not\equiv0\pmod\ell$.
+Starting at each such root, lift $z$ modulo $\ell^j$ to a root modulo
+$\ell^{j+1}$ by adding $c\ell^j$, where
+$c\equiv-(F(z)/\ell^j)F'(z)^{-1}\pmod\ell$. Its derivative stays a unit,
+and the formula follows by expansion. Stop at $\ell^j>M^2$. In a correct
+stage, every least nonnegative representative is the corresponding actual
+square $u^2$. From the bounded positive exact squares retain square roots
+that are prime divisors of $M$, using deterministic primality testing
+\cite{aks}. To certify a stage, start with a fresh residual $R=M$ and divide
+out all powers of each verified prime. Return the factors, including the
+recorded powers of two, only if $R=1$. Otherwise discard the trial and
+continue with the original $M$. By the first $T\ge t$ all prime divisors
+occur and the algorithm terminates.
+\end{proof}
+
+\textit{Resources and reverse reduction.} At each stage
+$\log_2 B_T=O(nT^2)$. The largest prime is $O(nT^2)$, so scanning even all
+integers as potential levels and all their class indices gives
+$O(n^2T^4)$ query bits. The stage bounds sum geometrically up to $T<2t$
+for $M>1$. Within a stage there are polynomially many modular polynomial
+products of degree $r\le T$, with CRT coefficient lengths $O(nT^2)$.
+The lift has $O(n)$ steps per root. Integer Horner evaluation at a lifted
+residue costs polynomial time: the residue has $O(n+\log\ell)$ bits and
+the evaluated integer has $O(nT^2+r(n+\log\ell))$ bits. Trial division
+for levels, query writing, exact roots, primality testing, division and
+output all have the asserted polynomial cost. For at most $k$ distinct
+prime factors, $t\le(n+1)^k$. An unrestricted integer need not have
+polynomially many divisors in $n$.
+
+Given the prime factorization, enumerating the odd divisors costs
+$\operatorname{poly}(n,t)$. On coprime polynomial-size levels there is
+also a $\operatorname{poly}(n,\ell)$ reverse algorithm independent of $t$:
+in the residue group algebra multiply
+$\prod_{p^e\parallel M}(1+[p]+\cdots+[p]^e)$, where $[p]$ is the
+basis element of $p\bmod\ell$. Sum the entries indexed by $\pm a$ in $\F_2$.
+There are at most $n$ prime factors with multiplicity. Direct convolution
+already suffices. The same-level bit identity \eqref{eq:all} holds at
+$\ell\mid N$ as well, with the zero class retained.
+
+
+\section{What remains to be computed}\label{sec:evaluator}
+The preceding results bound the information read and the work required
+to turn it into factors. They do not evaluate the queried coefficients
+at polynomial cost without knowing the factors. A direct truncation
+through $x^N$ has an exponentially large index relative to $n$; low
+local degree, a short recurrence for $Q_i$, or a small circuit for $D_c$
+does not remove that dependence.
+
+There is an exact arithmetic description of the new single-order
+queries. For distinct odd primes define
+\[
+ U_N(s)=\#\{1\le z\le s:\gcd(z,N)=1\},\qquad
+ s_i=\left\lfloor\frac{2^icN}{M}\right\rfloor\quad(i=1,2).
+\]
+Inclusion--exclusion and nested integer floors give
+\begin{equation}\label{eq:prefix}
+ H_M(cp)+H_M(cq)
+ =\sum_{i=1}^2\left(s_i+\left\lfloor\frac{s_i}{N}\right\rfloor
+                         +U_N(s_i)\right)\pmod2.
+\end{equation}
+Indeed $U_N(s)=s-\lfloor s/p\rfloor-\lfloor s/q\rfloor
++\lfloor s/N\rfloor$, while
+$H_M(e)=\lfloor2e/M\rfloor+\lfloor4e/M\rfloor\pmod2$.
+The identity also accounts for $cN$ larger than $M$; reducing a numerator
+without its quotient correction would be incorrect. Thus a sufficiently
+cheap exact evaluator for these particular coprime-prefix parities
+would implement the oracle. An unrestricted prefix oracle or an oracle
+on a finer grid is a different interface.
+
+Available interval-product methods illustrate why an arithmetic
+restatement alone does not settle the cost. Since $\varphi(N)$ is even,
+the two prefix parities may be combined on the shorter half-open circular arc
+between $s_1,s_2\bmod N$, of length $H$. Exclude residue zero if present.
+An interval product modulo $N$, computed in blocks of size
+$\lceil\sqrt H\rceil$ by monic product trees and multipoint remainders,
+can be handled in $(1+\sqrt H)\poly(\log N,\log M)$ bit operations;
+these are established polynomial-arithmetic techniques \cite{bgs}.
+A gcd equal to one shows all entries are units, so the desired parity
+is the number of retained entries modulo two. A proper gcd factors
+$N$. If the gcd is $N$, recursively select a subinterval with nonunit
+product until a proper gcd occurs; a single nonzero residue cannot
+have gcd $N$. The number of repetitions is logarithmic in $H$.
+Once factors are obtained the coefficient is easy.
+
+For the dyadic scale here, odd $c$ implies
+$H\ge2N/M-1$, because $s_2-s_1$ differs by less than one from
+$2cN/M$ and $2c$ has distance at least two from a multiple of $M$.
+This is a statement about the interval length. It is not a lower bound
+on coefficient algorithms, or on executions that find a factor early.
+The full interval-product construction can therefore be much more
+expensive than a suitable existing factoring method followed by the
+reverse reduction. Any claimed factoring improvement must price its
+actual evaluator and compare the resulting complete algorithm with the
+relevant classical or quantum baseline. The present manuscript makes
+no such improvement claim.
+
+\appendix
+\section{Essential verification and reproducibility}\label{sec:checks}
+The accompanying standalone file \texttt{factoring-arithmetic-check.py}
+uses only Python's standard library. Run it as
+\begin{center}
+\texttt{python3 factoring-arithmetic-check.py}
+\end{center}
+No archived laboratory or downloaded implementation is needed. The
+checks were written independently for this revision. They compare
+literal finite-series operations with the arithmetic formulas and
+exercise the signed-residue decoder through an oracle callback.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Check in the supplied file & Cases passed\\\midrule
+Fixed bivariate quotient coefficients by direct series division & 5,376\\
+General binomial/Gray-run identities & 130,048\\
+Signed-residue decodes & 11,024\\
+\quad Collision cases within those decodes & 1,259\\
+\quad Coefficient queries in those decodes & 87,228\\
+Dickson composition and middle-half window comparisons & 5,456\\
+Scalar unary-theta quotient coefficients & 5,760\\\bottomrule
+\end{tabular}
+\end{center}
+The fixed-series check builds the $Q_i$ recurrence and performs
+division in the truncated bivariate polynomial ring, rather than
+defining the coefficient by its divisor formula. The scalar check
+also uses direct series division, including even indices, square
+indices and levels dividing the index. The Gray tests compare the
+run formula with exact integer binomial coefficients. The decoder
+receives $N$ and a callback; reference factors are used only to
+construct test answers and verify the recovered list. The Dickson
+checks compare direct polynomial recurrence and composition with
+the half-window predicate.
+
+These are finite reproducibility checks. They neither prove the
+asymptotic claims nor implement LLL, the small-bias construction or
+the complete significant-Fourier algorithm. Those dependencies and
+their costs are specified in the proofs. The script is not an
+efficient implementation of the missing coefficient evaluator.
+
+For the packed identity \eqref{eq:packed}, a direct finite check can
+be made in $A_\ell[x]/(x^{B+1})$: construct $J$ from its defining
+triangular exponents, multiply the normalized factors, and write
+$P_H=\sum P_ix^i$. The logarithmic quotient has coefficients
+\[
+ R_0=0,\qquad R_m=(m\bmod2)P_m+\sum_{i=1}^mP_iR_{m-i}.
+\]
+This formula tests all indices, including the square correction,
+and uses the full $\ell-1$ coordinates. In the general-integer
+algorithm, every attempted return has the independent residual
+certificate $R=1$ from Section~\ref{sec:general}. Such certificates
+remain necessary even if all preceding finite tests pass.
+
+\section{Version comparison and research disclosure}\label{sec:provenance}
+This manuscript consolidates the reviewed scalar/packed paper with
+the arithmetic improvements in the complete project master through
+Section~462, version 70, preserved in the later version-71 master.
+It is self-contained and has no mathematical dependency on access
+to those private research records. The earlier drafts, master and
+laboratory are preserved separately. The material incorporated is:
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.75\textwidth}@{}}\toprule
+Source sections & Surviving arithmetic content\\\midrule
+435 & Squared-trace reconstruction for signed residues; common-power
+reconstruction for the maximal odd-order quotient.\\
+440 & One cyclotomic-algebra logarithmic coefficient encoding the
+divisor orbit word, with its complete-index correction.\\
+441--442 & Exact quarter-precision lattice application and Gray-moment
+decoding from a fixed bivariate theta series.\\
+455 & One marker order and dyadic precision per input length, with
+nonadaptive Dickson substitutions and a Fourier-or-short-relation
+reconstruction.\\
+456 & Exact coprime-prefix interpretation of the same selected queries
+and the need to account for its evaluation cost.\\\bottomrule
+\end{tabular}
+\end{center}
+The general-integer divisor-count extension arose in the extraction
+of the earlier paper and is retained with its stopping-product and
+root-lifting qualifications. The reductions above are complementary
+statements about different information interfaces, presented in one
+arithmetic argument. The single-order variant is not advertised as
+having the $O(n)$ query count of the fixed-series Gray decoder.
+
+\paragraph{Human coordination and authorship.}
+Research coordination and source review are credited to
+\nolinkurl{admin@cosmosgeek.org}. This coordination credit does not
+attribute the mathematical derivations to the contact personally.
+The title page gives the two requested email bylines.
+Final human authorship and responsibility remain for the human
+contributors to confirm. No AI system is listed as an author.
+
+\paragraph{Substantive AI assistance and review.}
+OpenAI ChatGPT in Pro mode and AI review agents contributed substantive
+mathematical reconstruction, proposed arguments, proof checking,
+literature comparison, independently written computations and manuscript
+writing. The interface identified Pro mode. For this revision the session
+configuration supplies the model identifier \emph{GPT-6 Astra Pro}; this
+reports the supplied identifier, not independent verification of the
+backend or build. Historical model labels in the research record are
+attributed to that record. No claim that all historical work used one
+model is made. The proof and literature reviews were
+separate internal AI-assisted reviews. Their agreement and the finite
+checks are not external peer review or a substitute for the proofs.
+The coefficient-evaluation gap remains open.
+
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{bms} E. Bach, G. Miller and J. Shallit,
+\backlink{https://doi.org/10.1137/0215083}{Sums of divisors, perfect numbers, and factoring},
+\emph{SIAM J. Comput.} 15 (1986), 1143--1154.
+\bibitem{bc} E. Bach and D. Charles,
+\backlink{https://arxiv.org/abs/0708.1192}{The hardness of computing an eigenform},
+arXiv:0708.1192 (2007), Theorem~2.2.
+\bibitem{bruin} P. Bruin,
+\backlink{https://doi.org/10.5802/pmb.a-133}{Computing coefficients of modular forms},
+\emph{Publications math\'ematiques de Besan\c{c}on. Alg\`ebre et th\'eorie
+des nombres} (2011), 19--36. Remark~1.4, p.~21; Remark~1.3 in the
+earlier author version.
+\bibitem{ar} G. E. Andrews and S. C. F. Rose,
+\backlink{https://doi.org/10.1515/CRELLE.2011.179}{MacMahon's sum-of-divisors functions,
+Chebyshev polynomials, and quasi-modular forms},
+\emph{J. Reine Angew. Math.} 676 (2013), 97--103.
+\backlink{https://arxiv.org/abs/1010.5769}{Author version}, Theorem~1.
+\bibitem{bg} L. A. Borisov and P. E. Gunnells,
+\backlink{https://arxiv.org/abs/math/9910141}{Toric modular forms and nonvanishing of $L$-functions},
+\emph{J. Reine Angew. Math.} 539 (2001), 149--165, Proposition~3.19.
+\bibitem{frye} J. Frye and F. Garvan,
+\backlink{https://qseries.org/fgarvan/papers/auto-theta.pdf}{Automatic proof of theta-function identities},
+arXiv:1807.08051 (2018), equation~(2.8).
+\bibitem{gs} S. Garg and E. Schost,
+\backlink{https://doi.org/10.1016/j.tcs.2009.03.030}{Interpolation of polynomials given by straight-line programs},
+\emph{Theoret. Comput. Sci.} 410 (2009), 2659--2662.
+\bibitem{coppersmith} D. Coppersmith,
+\backlink{https://doi.org/10.1007/s001459900030}{Small solutions to polynomial equations,
+and low exponent RSA vulnerabilities},
+\emph{J. Cryptology} 10 (1997), 233--260.
+\bibitem{may} A. May,
+\backlink{https://doi.org/10.1017/9781108854207.006}{Lattice-based integer factorisation:
+An introduction to Coppersmith's method}, in J. Bos and M. Stam (eds.),
+\emph{Computational Cryptography: Algorithmic Aspects of Cryptology},
+LMS Lecture Note Series 469, Cambridge University Press (2021), 78--105.
+\backlink{https://www.cits.ruhr-uni-bochum.de/imperia/md/content/may/paper/intro_to_coppersmiths_method.pdf}{Author version},
+Theorem~1.5.
+\bibitem{lll} A. K. Lenstra, H. W. Lenstra, Jr., and L. Lov\'asz,
+\backlink{https://doi.org/10.1007/BF01457454}{Factoring polynomials with rational coefficients},
+\emph{Math. Ann.} 261 (1982), 515--534.
+\bibitem{ags} A. Akavia, S. Goldwasser and S. Safra,
+\backlink{https://doi.org/10.1109/SFCS.2003.1238189}{Proving hard-core predicates using list decoding},
+\emph{Proceedings of FOCS 2003}, IEEE (2003), 146--157.
+\bibitem{akavia09} A. Akavia,
+\backlink{https://doi.org/10.1007/978-3-642-03356-8_20}{Solving hidden number problem with one bit oracle and advice},
+\emph{Advances in Cryptology---CRYPTO 2009}, LNCS 5677,
+Springer (2009), 337--354.
+\bibitem{akavia10} A. Akavia,
+\backlink{https://people.csail.mit.edu/akavia/akaviaCOLT10.pdf}{Deterministic sparse Fourier approximation via fooling arithmetic progressions},
+\emph{Proceedings of the 23rd Conference on Learning Theory (COLT 2010)},
+Omnipress (2010), 381--393. Section~3.2, Fact~1; Theorem~1,
+Algorithm~5 and Corollary~13.
+\bibitem{bgs} A. Bostan, P. Gaudry and E. Schost,
+\backlink{https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf}{Linear recurrences with polynomial coefficients
+and application to integer factorization and Cartier--Manin operator},
+\emph{SIAM J. Comput.} 36 (2007), 1777--1806.
+DOI: \href{https://doi.org/10.1137/S0097539704443793}{10.1137/S0097539704443793}.
+\bibitem{bennett} M. A. Bennett, G. Martin, K. O'Bryant and A. Rechnitzer,
+\backlink{https://arxiv.org/abs/1802.00085}{Explicit bounds for primes in arithmetic progressions},
+\emph{Illinois J. Math.} 62 (2018), nos.~1--4, 427--532;
+arXiv:1802.00085.
+\bibitem{aks} M. Agrawal, N. Kayal and N. Saxena,
+\backlink{https://doi.org/10.4007/annals.2004.160.781}{PRIMES is in P},
+\emph{Ann. of Math.} 160 (2004), 781--793.
+\bibitem{jacobi} NIST Digital Library of Mathematical Functions,
+\backlink{https://dlmf.nist.gov/17.8.E1}{Jacobi's triple product, equation~17.8.1}.
+\end{thebibliography}
+\end{document}
