@@ -1,0 +1,1634 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{pdftitle={Rank obstructions for fixed local tensor spaces and bilinear phase observations},
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},
+ pdfsubject={Complete mathematical proofs; source-preservation manuscript}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Htwo}{H_2}
+\setlength{\headheight}{14pt}
+\pagestyle{plain}
+\setlength{\emergencystretch}{4em}
+\renewcommand{\ttdefault}{\rmdefault}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
+\title{Rank obstructions for fixed local tensor spaces\\
+and bilinear phase observations}
+\author{\texttt{admin@cosmosgeek.org}\qquad
+\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two rank obstructions for structured four-leg crossing tensors,
+retaining both complete matrix flattenings. First, over any field, fix at
+each site a two-dimensional tensor space containing the local paired
+crossing. Every finite decomposition of the global crossing into tensors
+in the product of these spaces has total geometric rank cost at least
+\(M^{3/2}\), where \(M\) is the product of the local leg dimensions.
+The coefficients may couple all sites, and the local spaces and dimensions
+may differ. We also quantify the loss when each piece allows coherently
+superposed exceptional sites. The scalar-compression ingredient is a
+special case of the theorem of Barr\'{\i}a and Halmos; the proof here supplies
+that ingredient and the additional physical-cut tradeoff and weighted
+tensor recursion.
+Second, over \(\F_4\) and its extensions, let a phase symbol be an arbitrary
+function of one ternary dot-product observation on each block of dimension
+\(D=3^h\). If \(m=D^b\), its inverse phase matrix \(R\) and the number
+\(B\) of phase values different from one satisfy
+\(m\rk R+B\ge[D(D+2)/3]^b\).
+We prove that these are exactly the opposite complete cut costs of the
+associated crossing split. A two-shear example disproves an extension of
+the simultaneous-flag argument; an orbit argument proves a separate
+bound for that example. Finally, we give a self-contained pooled-span
+bound with the actual two wire dimensions, and delimit the additional
+premises needed to apply it to a previously studied capped frame.
+The results concern specified tensor families. They provide no faster
+integer-factoring algorithm and no lower bound for unrestricted factoring.
+\end{abstract}
+
+\section{The problem, contributions, and proof structure}
+\label{sec:introduction}
+
+A tensor construction often asks the same table to have small ranks under
+two incompatible ways of grouping its indices. A factorization that is
+economical in one grouping need not be economical in the other. Nor does
+a small local coefficient table determine the ranks after all physical
+indices have been restored. The purpose of this paper is to give complete
+rank obstructions for two structured families in which these distinctions
+can be settled exactly.
+
+Let \(F\) be a field. For four labels of size \(m\), write a tensor as
+\(T(x,u;b,y)\) and define
+\begin{equation}\label{eq:cuts}
+ \R(T)=\rk_F(T(x,u;b,y))_{(x,y),(b,u)},\qquad
+ \C(T)=\rk_F(T(x,u;b,y))_{(x,u),(b,y)}.
+\end{equation}
+Both matrices have order \(m^2\). The paired crossing is
+\begin{equation}\label{eq:crossing}
+ E(x,u;b,y)=\ind{x=b}\ind{u=y};
+ \qquad \R(E)=\C(E)=m^2.
+\end{equation}
+The two costs studied below are distinct. For a decomposition
+\(E=\sum_i T_i\), its geometric reconstruction cost is
+\begin{equation}\label{eq:geometric-price}
+ \mathcal P(T_1,\ldots,T_N)
+       =\sum_i\sqrt{\R(T_i)\C(T_i)}.
+\end{equation}
+For a split \(E=A+(E-A)\), its opposite-cut sum is
+\begin{equation}\label{eq:opposite-price}
+ \mathcal Q(A)=\R(A)+\C(E-A).
+\end{equation}
+Ranks are nonnegative integers; square roots, probabilities, and numerical
+inequalities in this paper are over the real numbers, regardless of the
+coefficient field.
+
+\paragraph{Fixed local spaces.}
+At site \(\ell\), all four legs have dimension \(m_\ell\ge2\), and
+\(P_\ell=\Span_F\{E_\ell,T_\ell\}\) is a fixed plane. Put
+\(M=\prod_\ell m_\ell\). We prove
+\begin{equation}\label{eq:front-planes}
+ E=\sum_i F_i,\quad F_i\in\bigotimes_\ell P_\ell
+ \quad\Longrightarrow\quad
+ \sum_i\sqrt{\R(F_i)\C(F_i)}\ge M^{3/2}.
+\end{equation}
+There is no requirement that a summand itself be a product tensor.
+Thus the theorem permits arbitrary coupled choices of coefficients in
+the fixed local dictionary. If there are \(N\) pieces, one and the same
+piece has geometric rank at least \(M^{3/2}/N\). It does not follow that
+each of its two ranks separately exceeds that number. The theorem is
+useful as a test of a proposed local dictionary before coefficients are
+optimized. It does not cover different planes chosen separately for
+different pieces, unrestricted higher-dimensional local spaces, or an
+entangled projection of the product space.
+
+\paragraph{Bilinear phase observations.}
+For the second result, the position labels are in
+\(\F_3^{hb}\), whereas matrix coefficients are in \(\F_4\), or an
+extension of it. These are different fields. Divide the position and
+momentum labels into \(b\) blocks \(a_i,k_i\in\F_3^h\), set
+\(D=3^h\), \(m=D^b\), and let
+\(f:\F_3^b\longrightarrow F\) be any function. The phase symbol
+\[
+ W_R(a,k)=f(a_1\cdot k_1,\ldots,a_b\cdot k_b)
+\]
+determines a unique \(m\times m\) matrix \(R\) by an explicitly defined
+trace-dual transform. With
+\(B=\#\{(a,k):W_R(a,k)\ne1\}\), we prove
+\begin{equation}\label{eq:front-phase}
+ m\rk_F R+B\ge\left(\frac{D(D+2)}3\right)^b.
+\end{equation}
+The proof allows arbitrary nonlinear interactions among the \(b\)
+observations. An explicit Bell-basis construction identifies \(B\) and
+\(m\rk R\) with \(\R(A)\) and \(\C(E-A)\), respectively. Hence a
+symbol with a small ordinary inverse rank must pay enough erroneous phase
+values, on the complete set of phase points. For \(D=3\), the lower
+bound is \(5^b=m^{\log_3 5}\). For every fixed \(D\ge3\), the exponent
+is larger than \(\sqrt2\). This excludes simultaneous strict
+\(m^{\sqrt2}\)-scale improvements within this observation family.
+
+\paragraph{Relation to the existing papers.}
+The first result has no translation-invariance, group-support, or
+characteristic assumption, but has a fixed local-plane assumption. This
+differs from the earlier XOR and cyclic crossing obstructions. The second
+result concerns a class of symbols on an elementary ternary phase space;
+it is not a cyclic Frobenius-orbit estimate or a radial norm-shell rank
+formula. Neither is an affine MinRank approximation theorem. The useful
+common theme is a fully specified structural obstruction with both cut
+costs retained. We have consolidated them here instead of repeating the
+separate arithmetic, cyclic, or affine-algorithm arguments.
+
+\paragraph{Proof roadmap and established ingredients.}
+For \eqref{eq:front-planes}, a local matrix admits scalar compressions by
+the classical Barr\'{\i}a--Halmos theorem \cite{barria-halmos}. We give a
+proof of the needed case. We combine it with Jordan-block rank witnesses
+and a restriction of the physical flip matrix. The resulting nonnegative
+weights depend on the local plane, not on a global summand. This permits
+a weighted recursion even when coefficients couple all sites.
+For \eqref{eq:front-phase}, the inverse transforms of the two nonconstant
+local characters are rank-one, generally noncommuting matrices. They have
+the same diagonal on a common flag. A weighted count of the resulting
+tensor diagonals combines with the exact sizes of the observation fibers.
+The failed two-shear extension and its separate orbit argument show why
+this flag cannot simply be assumed for more observations.
+
+Section~\ref{sec:pooled} gives the additional projected-span argument
+with the actual dimensions of both paired wires. Its proof is independent
+of any exterior-frame construction. Section~\ref{sec:scope454} states
+exactly which additional capacity and coefficient estimates the original
+capped-frame application would require. The prior-work comparison and
+the precise limits of source access appear in Section~\ref{sec:prior}.
+All mathematical proofs used for the two main results are included here;
+the research record is a provenance source, not an omitted proof.
+
+
+% Integration fragment.  Requires amsmath, amssymb, amsthm, and theorem,
+% lemma, proposition, corollary, remark, example environments.
+% Citation key barria-halmos: Barria--Halmos, Weakly transitive matrices,
+% Illinois J. Math. 28 (1984), 370--378, DOI 10.1215/ijm/1256046065.
+
+\section{Fixed products of local planes}
+\label{lp:local-planes}
+
+Let \(F\) be any field.  At site \(\ell\in\{1,\ldots,k\}\), let
+\(m_\ell\geq2\) and let \(\mathcal V_\ell\) be the space of tables
+\(T(x,u;b,y)\) with four indices in \(\{1,\ldots,m_\ell\}\).
+Its two physical matrices have row and column indices
+\((x,y),(b,u)\) and \((x,u),(b,y)\), respectively.  Write their ranks as
+\(\R(T)\) and \(\C(T)\).  The paired crossing is
+\[
+ E_\ell(x,u;b,y)=[x=b][u=y].
+\]
+Both of its physical matrices are identity matrices of order
+\(d_\ell=m_\ell^2\).  For a tensor product of sites, each of the four
+global indices is the tuple of the corresponding local indices.  Hence
+both physical matrices of a product tensor are, up to fixed index
+permutations, Kronecker products of the corresponding local matrices.
+Set \(M=\prod_{\ell=1}^k m_\ell\) and \(E=\bigotimes_\ell E_\ell\).
+All square roots below are nonnegative real square roots of integer
+ranks, independently of the characteristic of \(F\).
+
+\begin{theorem}[The fixed-plane obstruction]
+\label{lp:fixed-planes}
+For each site fix a two-dimensional subspace
+\(\mathcal P_\ell=\operatorname{span}_F\{E_\ell,T_\ell\}\)
+of \(\mathcal V_\ell\).  If finitely many tensors
+\(F_1,\ldots,F_N\in\bigotimes_{\ell=1}^k\mathcal P_\ell\) satisfy
+\(\sum_{i=1}^N F_i=E\), then
+\begin{equation}\label{lp:fixed-plane-price}
+ \sum_{i=1}^N\sqrt{\R(F_i)\C(F_i)}\ \geq\ M^{3/2}.
+\end{equation}
+The local dimensions and planes may differ.  No product assumption is
+made about an individual \(F_i\): its scalar coefficients may couple all
+sites, and the number of pieces is unrestricted.
+\end{theorem}
+
+The restriction is that all pieces belong to one fixed product of local
+planes.  The theorem does not cover piece-dependent planes,
+higher-dimensional local spaces, or an entangled projection of the
+product space.  If \(N=M^{o(1)}\), the theorem forces one and the same
+piece to satisfy
+\(\sqrt{\R(F_i)\C(F_i)}\geq M^{3/2-o(1)}\).  It does not force equal
+exponents for its two individual ranks.
+
+\subsection{The classical compression ingredient}
+
+The scalar-compression statement needed below is a special case of the
+main theorem of Barr\'{\i}a and Halmos \cite[p.~373]{barria-halmos}.  Their theorem
+characterizes, over an infinite field, when \emph{every} matrix of order
+\(t\) occurs as a leading corner of a matrix similar to \(X\): the exact
+conditions are \(d\geq2t\) and
+\(\operatorname{rank}(X-aI_d)\geq t\) for every scalar \(a\).
+We use only scalar corners and give the required proof, so that our
+rank argument has no omitted matrix-compression dependency.  The
+compression ingredient itself is established prior work.
+
+\begin{lemma}[Scalar compression]\label{lp:plane-compression}
+Let \(K\) be an algebraically closed field, let \(X\in M_d(K)\), and
+put \(r=\min_{a\in K}\operatorname{rank}(X-aI_d)\).
+For every integer \(t\) with
+\(1\leq t\leq\min\{r,\lfloor d/2\rfloor\}\), there is a
+\(d\)-by-\(t\) matrix \(Q\) such that the \(2t\) columns of
+\([Q\;XQ]\) are independent.  Consequently, for every scalar \(a\in K\)
+there is a \(t\)-by-\(d\) matrix \(L_a\) satisfying
+\begin{equation}\label{lp:scalar-compression}
+ L_aQ=I_t,\qquad L_aXQ=aI_t.
+\end{equation}
+In particular, for any two same-size matrices \(A,B\) over \(K\),
+\begin{equation}\label{lp:compression-rank}
+ \operatorname{rank}(I_d\otimes A+X\otimes B)
+ \ \geq\ t\operatorname{rank}(A+aB).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Here are the parameter counts establishing the required subspace,
+including why they imply existence.  A standard row-echelon coordinate
+chart for the \(t\)-dimensional subspaces of \(K^d\) has
+\(t(d-t)\) free coordinates; finitely many such charts cover all
+subspaces.  For a fixed \(s\)-dimensional subspace \(W\), the
+\(t\)-subspaces containing \(W\) similarly have charts with
+\((t-s)(d-t)\) coordinates, by passing to \(K^d/W\).
+
+We use the elementary parameter principle that a finite union of
+rationally parametrized sets with fewer than \(n\) parameters cannot
+cover \(K^n\).  Indeed, the \(n\) coordinate functions of a rational
+map in fewer than \(n\) variables are algebraically dependent: after
+putting monomials of sufficiently large bounded total degree over a
+common denominator, there are more such monomials than numerator
+monomials in the source variables, so a nontrivial linear relation
+exists.  Thus its image is contained in the zero set of a nonzero
+polynomial.  A finite union is contained in the zero set of the product
+of these polynomials.  Such a product does not vanish identically on
+\(K^n\), since \(K\) is infinite.  The same argument applies inside any
+of the row-echelon charts.  Choosing the pivot coordinates for a line,
+a plane, or a quotient basis requires only finitely many charts, and
+their transition formulas are rational.
+
+A subspace \(U\) is unsuitable precisely when it contains a nonzero
+\(v\) for which \(Xv\in U\).  We separate two cases.  An eigenspace of
+\(X\) has dimension at most \(d-r\).  Its lines have at most
+\(d-r-1\) parameters, and the \(t\)-subspaces containing one such line
+have \((t-1)(d-t)\) parameters.  There are finitely many eigenvalues, and
+\[
+ (d-r-1)+(t-1)(d-t)
+ =t(d-t)+(t-r-1)<t(d-t).
+\]
+For a noneigenvector \(v\), the line \(Kv\) has \(d-1\) parameters
+and determines the two-plane \(\operatorname{span}\{v,Xv\}\).
+The \(t\)-subspaces containing that two-plane therefore have at most
+\[
+ (d-1)+(t-2)(d-t)
+ =t(d-t)+(2t-d-1)<t(d-t)
+\]
+parameters.  This second case is absent when \(t=1\).
+The parameter principle supplies a \(t\)-subspace \(U\) avoiding both
+cases.  Then \(X\) is injective on \(U\), and \(U\cap XU=0\).
+Choose the columns of \(Q\) as a basis of \(U\).  Define \(L_a\)
+independently on the direct sum \(U\oplus XU\) by sending these columns
+to the standard basis and their \(X\)-images to \(a\) times that basis;
+extend it linearly to \(K^d\).  This gives
+\eqref{lp:scalar-compression}.  Multiplication on the two sides of
+\(I_d\otimes A+X\otimes B\) gives
+\(I_t\otimes(A+aB)\), proving \eqref{lp:compression-rank}.
+\end{proof}
+
+Passing from \(F\) to its algebraic closure does not change any matrix
+rank: the same minors are zero and nonzero in both fields.  Consequently
+we may use the lemma as an extension-field rank witness even when the
+original tensors are defined over a finite field.  It is not a claim
+that these compressions are free physical encoders or an efficient
+algorithm over the original field.
+
+\subsection{The relation between the two physical cuts}
+
+\begin{lemma}[A flip restriction]\label{lp:plane-flip}
+On four \(m\)-dimensional legs over any field, suppose \(E=A+B\),
+\(\R(A)=r\), and \(\C(B)=c\).  For every integer \(q\) with
+\(0\leq q\leq m\),
+\begin{equation}\label{lp:flip-all-q}
+ c\geq q(m-rq),\qquad r\geq q(m-cq).
+\end{equation}
+If \(r,c>0\), then
+\begin{equation}\label{lp:flip-product}
+ rc\geq \frac{2m^2}{9}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A rank decomposition in the first physical cut writes
+\[
+ A(x,u;b,y)=\sum_{j=1}^r p_j(x,y)q_j(b,u).
+\]
+Let \(P_j=(p_j(x,y))_{x,y}\), and let
+\(Q_j=(q_j(b,u))_{u,b}\).  After exchanging the two column factors in
+the other cut, its matrix becomes \(\sum_jP_j\otimes Q_j\), while the
+matrix of \(E\) becomes the flip
+\(S(v\otimes w)=w\otimes v\).  Thus
+\[
+ \operatorname{rank}\left(S-\sum_{j=1}^rP_j\otimes Q_j\right)=c.
+\]
+Choose any \(q\)-subspace \(U\subseteq F^m\), restrict the input to
+\(U\otimes F^m\), and quotient the first output factor by
+\(W=\sum_jP_jU\).  Every product term vanishes.  The remaining flip
+map has image \((F^m/W)\otimes U\) and rank
+\(q(m-\dim W)\geq q(m-rq)\).  Restrictions and quotients cannot
+increase rank, proving the first inequality.  Interchanging the two
+physical cuts and the roles of \(A,B\) proves the second one.
+
+If \(r,c\geq m/2\), their product is at least \(m^2/4\).
+Otherwise put \(s=\min(r,c)<m/2\), \(h=\max(r,c)\), and
+\(x=m/s>2\).  The appropriate inequality in \eqref{lp:flip-all-q}
+gives
+\[
+ \frac{sh}{m^2}\geq\frac{q(x-q)}{x^2}.
+\]
+For \(2\leq x\leq3\), choose \(q=1\); the right side is at least
+\(2/9\).  For \(x\geq3\), choose an integer nearest to \(x/2\);
+it is an admissible \(q\), since \(s\geq1\) and hence \(x\leq m\).
+The resulting bound is
+\(1/4-1/(4x^2)\geq2/9\).
+\end{proof}
+
+The flip relation is the point at which the fact that the two matrices
+are physical rearrangements of the \emph{same} four-tensor is used.
+The following proof would not hold for an arbitrary unrelated pair of
+matrix pencils.
+
+\subsection{One-site weighted evaluations}
+
+\begin{lemma}[Fixed weighted tests]\label{lp:plane-tests}
+Fix a local plane \(\operatorname{span}\{E,T\}\) on four
+\(m\)-dimensional legs, with \(m\geq2\).  Over an algebraic closure
+there are finitely many scalars \(a\) and nonnegative real weights
+\(w_a\), depending only on this fixed plane, such that
+\(\sum_aw_a\geq m^{3/2}\) and the following holds.
+For arbitrary remaining four-leg tensors \(A,B\), set
+\(H=E\otimes A+T\otimes B\) and \(H_a=A+aB\).  Then
+\begin{equation}\label{lp:plane-local-tests}
+ \sqrt{\R(H)\C(H)}
+ \ \geq\ \sum_aw_a\sqrt{\R(H_a)\C(H_a)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write \(d=m^2\), and let \(X,Y\) be the two local matrices of \(T\),
+so that the matrices of \(H\) are
+\(I_d\otimes A_R+X\otimes B_R\) and
+\(I_d\otimes A_C+Y\otimes B_C\).  Put
+\[
+ r=\min_a\operatorname{rank}(X-aI_d),\qquad
+ c=\min_a\operatorname{rank}(Y-aI_d).
+\]
+Both are positive because the plane has dimension two.  Abbreviate
+\(R=\R(H)\), \(C=\C(H)\), \(R_a=\R(H_a)\), and \(C_a=\C(H_a)\).
+
+First suppose \(r\geq m\).  Let \(a\) range over the eigenvalues of
+\(Y\), and let \(dp_a\) be their algebraic multiplicities.  Thus
+\(p_a\geq0\) and \(\sum_ap_a=1\).  A triangular form of \(Y\) gives
+\begin{equation}\label{lp:triangular-tests}
+ C\geq d\sum_ap_aC_a.
+\end{equation}
+For completeness, in an upper block-triangular matrix select an
+invertible minor of maximum size within every diagonal block, and then
+take the union of the selected rows and columns.  The resulting square
+matrix is upper block-triangular with invertible diagonal blocks, so
+the rank is at least the sum of their ranks.  This proves
+\eqref{lp:triangular-tests} without any diagonalizability assumption.
+Let \(t=\min\{r,\lfloor d/2\rfloor\}\).  The compression lemma gives
+\(R\geq tR_a\) for every \(a\), and therefore
+\(R\geq t\sum_ap_aR_a\).  The weighted Cauchy--Schwarz inequality yields
+\[
+ \sqrt{RC}\geq\sqrt{dt}
+   \sqrt{\Bigl(\sum_ap_aR_a\Bigr)\Bigl(\sum_ap_aC_a\Bigr)}
+ \geq\sum_ap_a\sqrt{dt}\sqrt{R_aC_a}.
+\]
+Use \(w_a=p_a\sqrt{dt}\).  Since \(m\geq2\),
+\(\lfloor m^2/2\rfloor\geq m\), so \(t\geq m\) and the weights
+sum to at least \(m^{3/2}\).  If \(c\geq m\), interchange the two
+cuts and use the same argument.
+
+It remains that \(r,c<m\).  If a scalar \(a\) minimizes both shifted
+ranks, the eigenspaces at \(a\) have dimensions \(d-r\) and \(d-c\).
+Restricting to these eigenspaces, and taking left inverses of their
+basis inclusions, gives
+\[
+ R\geq(d-r)R_a,\qquad C\geq(d-c)C_a.
+\]
+The one weight \(w_a=\sqrt{(d-r)(d-c)}\) is at least
+\(d-m+1\geq m^{3/2}\).  The last inequality follows, for example, by
+squaring: \((m^2-m+1)^2-m^3=(m-1)(m(m-1)^2-1)>0\).
+
+Otherwise choose distinct minimizing scalars \(a\) for \(X\) and
+\(b\) for \(Y\).  In the Jordan form of \(X\), the number of blocks
+at \(a\) is \(d-r\).  At most \(r\) of them have size greater than
+one, since each such block contributes at least one to
+\(\operatorname{rank}(X-aI)\).  Split off exactly \(d-2r\) blocks
+of size one at \(a\).  The residual matrix \(X_0\) has order \(2r\)
+and an eigenspace of dimension \(r\) at \(a\).  Every eigenspace at
+another eigenvalue has dimension at most \(r\), since all the other
+generalized eigenspaces together have dimension at most \(r\).
+Consequently
+\(\min_z\operatorname{rank}(X_0-zI_{2r})=r\).
+Compress this residual matrix to \(bI_r\).  The separated scalar
+blocks and the compressed residual give
+\[
+ R\geq(d-2r)R_a+rR_b.
+\]
+The identical argument for \(Y\), splitting its scalar blocks at
+\(b\) and compressing its residual to \(aI_c\), gives
+\[
+ C\geq cC_a+(d-2c)C_b.
+\]
+Cauchy--Schwarz in its two-term form proves
+\eqref{lp:plane-local-tests} with
+\begin{equation}\label{lp:two-plane-weights}
+ w_a=\sqrt{(d-2r)c},\qquad w_b=\sqrt{r(d-2c)}.
+\end{equation}
+
+To bound these weights it is essential to use the physical relation
+between \(X\) and \(Y\).  The tensors
+\[
+ A_0=\frac{T-aE}{b-a},\qquad
+ B_0=\frac{bE-T}{b-a}
+\]
+sum to \(E\) and have \(\R(A_0)=r\), \(\C(B_0)=c\).
+Lemma~\ref{lp:plane-flip} therefore gives \(rc\geq2m^2/9\).
+Since \(r,c\leq m-1\), the arithmetic--geometric mean inequality gives
+\begin{align*}
+ w_a+w_b
+ &\geq2\bigl(rc(d-2r)(d-2c)\bigr)^{1/4}\\
+ &\geq m^{3/2}\,2(2/9)^{1/4}
+          \sqrt{1-2/m+2/m^2}.
+\end{align*}
+For \(m\geq3\), the factor after \(m^{3/2}\) is greater than one:
+its fourth power at \(m=3\) is \(800/729\), and
+\(1-2/m+2/m^2\) increases for \(m\geq2\).
+For \(m=2\), positivity and \(r,c<m\) force \(r=c=1\);
+\eqref{lp:two-plane-weights} gives exactly
+\(w_a+w_b=2\sqrt2=m^{3/2}\).  This exhausts all cases.
+\end{proof}
+
+\subsection{Tensorization and coherent exceptions}
+
+\begin{proof}[Proof of Theorem~\ref{lp:fixed-planes}]
+The words formed by choosing \(E_\ell\) or \(T_\ell\) at every site
+are a basis of the product space.  Represent \(F_i\) by its unique
+multiaffine polynomial \(f_i(z_1,\ldots,z_k)\): the coefficient of
+\(\prod_{\ell\in S}z_\ell\) is the coefficient of the corresponding
+word.  The reconstruction identity is the polynomial identity
+\(\sum_i f_i=1\).
+
+For each site choose the scalars and weights of
+Lemma~\ref{lp:plane-tests}.  Applying that lemma successively to all
+sites is legitimate for arbitrary coefficient tensors, so it gives
+\[
+ \sqrt{\R(F_i)\C(F_i)}\geq
+ \sum_{a_1,\ldots,a_k}
+       \left(\prod_{\ell=1}^k w_{\ell,a_\ell}\right)
+       [f_i(a_1,\ldots,a_k)\ne0].
+\]
+At the last step a scalar is a one-by-one matrix, of rank one exactly
+when it is nonzero.  The weights and evaluation points at each site
+were fixed from its plane and are the same for every piece.  At every
+evaluation tuple, \(\sum_i f_i=1\) ensures that at least one of the
+evaluated scalars is nonzero.  Summing over pieces therefore gives
+\[
+ \sum_i\sqrt{\R(F_i)\C(F_i)}
+ \geq\sum_{a_1,\ldots,a_k}\prod_\ell w_{\ell,a_\ell}
+ =\prod_\ell\left(\sum_a w_{\ell,a}\right)
+ \geq\prod_\ell m_\ell^{3/2}.
+\]
+All original ranks are unchanged by the field extension, completing
+the proof over the original arbitrary field \(F\).
+\end{proof}
+
+\begin{corollary}[Coherent exceptional sites]
+\label{lp:plane-exceptions}
+With the same fixed planes, let \(0\leq e\leq k\) and define
+\[
+ \mathcal W_e=
+ \sum_{\substack{S\subseteq\{1,\ldots,k\}\\|S|\leq e}}
+       \left(\bigotimes_{\ell\in S}\mathcal V_\ell\right)
+       \otimes\left(\bigotimes_{\ell\notin S}\mathcal P_\ell\right),
+ \qquad
+ B_e=\sum_{\substack{J\subseteq\{1,\ldots,k\}\\|J|\leq e}}
+                  \prod_{\ell\in J}(1+2m_\ell^2).
+\]
+Tensor factors in the displayed spaces are put in their original site
+order.  Every finite reconstruction \(E=\sum_iF_i\) with
+\(F_i\in\mathcal W_e\) obeys
+\begin{equation}\label{lp:exception-price}
+ \sum_i\sqrt{\R(F_i)\C(F_i)}\geq \frac{M^{3/2}}{B_e}.
+\end{equation}
+The exception locations may be mixed coherently inside each piece;
+they need not be fixed separately for that piece.  In the common-size
+case \(m_\ell=m\), the denominator is
+\(B_e=\sum_{j=0}^e\binom{k}{j}(1+2m^2)^j\).
+If \(e=o(k)\), then \(\log_m B_e=o(k)\), uniformly for \(m\geq2\).
+\end{corollary}
+
+\begin{proof}
+Since each plane has dimension two, there are two four-index
+coordinates whose restrictions to the plane are linearly independent.
+Let \(\epsilon_{\ell,1},\epsilon_{\ell,2}\) be their coordinate
+functionals and choose \(U_{\ell,1},U_{\ell,2}\in\mathcal P_\ell\)
+dual to them.  Then
+\[
+ \pi_\ell(T)=
+ \epsilon_{\ell,1}(T)U_{\ell,1}
+ +\epsilon_{\ell,2}(T)U_{\ell,2}
+\]
+is a retraction onto \(\mathcal P_\ell\).  When acting at site \(\ell\)
+of any global tensor, a coordinate extraction selects one local row
+and one local column in either physical matrix, and hence cannot
+increase its rank.  Inserting \(U_{\ell,j}\) multiplies the rank by
+its corresponding local rank, at most \(m_\ell^2\).  Rank
+subadditivity therefore gives, in each of the two cuts,
+\[
+ \operatorname{rank}\bigl((\pi_\ell-I)H\bigr)
+ \leq (1+2m_\ell^2)\operatorname{rank}(H).
+\]
+The maps on different sites commute.  On \(\mathcal W_e\), the
+expansion of
+\(\Pi=\bigotimes_\ell\pi_\ell=\prod_\ell(I+(\pi_\ell-I))\)
+has no term supported on more than \(e\) sites: for each pure product
+with exception set \(S\), such a term contains a factor
+\(\pi_\ell-I\) with \(\ell\notin S\), which annihilates its
+ordinary plane factor.  By linearity this holds throughout
+\(\mathcal W_e\).  Multiplying the per-site rank bounds and then
+using subadditivity gives
+\[
+ \R(\Pi H)\leq B_e\R(H),\qquad
+ \C(\Pi H)\leq B_e\C(H)\quad(H\in\mathcal W_e).
+\]
+Since \(\Pi E=E\), Theorem~\ref{lp:fixed-planes} applied to the
+retracted pieces proves \eqref{lp:exception-price}.
+
+For the uniform asymptotic statement, eventually \(e\leq k/2\).
+The elementary binomial bound
+\(\sum_{j=0}^e\binom{k}{j}\leq2^{kH_2(e/k)}\), with the usual
+binary entropy \(H_2\), and \(1+2m^2\leq m^4\) for \(m\geq2\),
+give
+\[
+ \log_m B_e\leq kH_2(e/k)+4e=o(k).
+\]
+For clarity, the binomial bound follows by putting \(p=e/k\leq1/2\)
+in \(1=\sum_j\binom{k}{j}p^j(1-p)^{k-j}\): for \(j\leq e\), the
+factor \(p^j(1-p)^{k-j}\) is at least
+\(p^e(1-p)^{k-e}\).  The case \(e=0\) is immediate.
+\end{proof}
+
+\subsection{Exact small cases and scope boundaries}
+
+\begin{example}[The two-dimensional endpoint]\label{lp:plane-two}
+For \(m=2\), over any field, set
+\(T(x,u;b,y)=[x=y][u=b]\).  In the first cut its matrix is
+\(vv^{\mathrm T}\), where \(v=(1,0,0,1)^{\mathrm T}\), and in the
+second cut its matrix is the flip on \(F^2\otimes F^2\).  Thus
+\[
+ \R(T)=1,\quad \C(T)=4,\quad \R(E-T)=4,\quad \C(E-T)=1.
+\]
+The last equality follows from the single off-diagonal two-by-two
+block of the flip minus the identity; its rank is one even in
+characteristic two.  The first-cut matrix of \(E-T\) is invertible,
+since the determinant lemma gives
+\(\det(I_4-vv^{\mathrm T})=1-v^{\mathrm T}v=-1\).
+The minimum shifts are \(a=0\) and \(b=1\), with \(r=c=1\).
+The two weights in \eqref{lp:two-plane-weights} are both \(\sqrt2\),
+attaining the endpoint of the local weight estimate.  The actual
+two-piece cost is \(4\), not \(2\sqrt2\); the theorem does not assert
+that its lower bound is attained by this decomposition, or is the
+optimal lower bound for every plane.
+\end{example}
+
+\begin{example}[A coupled two-site mask]\label{lp:coupled-example}
+Use the preceding plane at two sites over a field of characteristic
+two.  The two pieces
+\(F=T\otimes T\) and \(G=E\otimes E-T\otimes T\) have exact ranks
+\[
+ (\R(F),\C(F))=(1,16),\qquad (\R(G),\C(G))=(16,6).
+\]
+Indeed, the first-cut matrix of \(F\) is \(ww^{\mathrm T}\), where
+\(w=v\otimes v\) and \(w^{\mathrm T}w=0\); hence
+\(I_{16}-ww^{\mathrm T}\) is invertible.  In the other cut,
+\(G\) is \(I_{16}-S\otimes S\).  The permutation \(S\otimes S\)
+has four fixed basis vectors and six orbits of size two, each of which
+contributes rank one to this difference.  Thus the two-piece cost is
+\(4+4\sqrt6<16\), while multiplying the two local decompositions
+\(E=T+(E-T)\) gives cost \(16\).  The globally coupled polynomial
+\(1-z_1z_2\) therefore improves on this product decomposition.
+It still satisfies the proved lower bound \(4^{3/2}=8\).
+No optimality claim for either decomposition is needed.
+\end{example}
+
+\begin{example}[Why the cuts must come from the same tensor]
+If unrelated pencils were allowed, take
+\(X=\operatorname{diag}(1,0,\ldots,0)\) and
+\(Y=\operatorname{diag}(0,1,\ldots,1)\) of order \(d=m^2\).
+The formal decomposition \(1=z+(1-z)\) would then have paired ranks
+\((1,d-1)\) and \((d-1,1)\), hence price \(2\sqrt{d-1}\).
+For \(m\geq4\) this is smaller than \(m^{3/2}\).
+These two matrices cannot be the physical flattenings of a common
+\(T\) with \(E\) normalized as above: their distinct minimizing
+shifts give \(r=c=1\), contradicting
+\eqref{lp:flip-product} for \(m\geq3\).  Thus the physical hypothesis
+has real mathematical content.
+\end{example}
+
+\begin{remark}[Other endpoints and interpretation]
+If a local factor is the one-dimensional space \(\operatorname{span}\{E_\ell\}\),
+it contributes the stronger exact multiplicative factor \(m_\ell^2\):
+both physical ranks of \(E_\ell\otimes H\) are \(m_\ell^2\) times
+the corresponding rank of \(H\).  When all factors are one-dimensional,
+the lower bound \(M^2\) is attained by the single piece \(E\).
+For one coherent exceptional site in the common-size setting,
+\eqref{lp:exception-price} reads
+\(m^{3k/2}/(1+k(1+2m^2))\); fixed or sublinear numbers of exceptional
+sites therefore preserve the leading \(3/2\) exponent at the stated
+cost.  None of these statements estimates the cost of coefficient
+evaluation or yields a factoring algorithm.  They are all-parameter
+rank inequalities on the complete physical matrices.
+\end{remark}
+
+% Self-contained proof fragment reconstructed from original master sections 371
+% and 385, with conventions matching affine-minrank-checks.py.
+
+\section{Bilinear observations and their complete two-cut price}
+\label{phase:section}
+
+The next result concerns a different restricted family.  Its coefficients may
+interact arbitrarily among blocks; the restriction is that the phase symbol
+depends on just one specified bilinear observation in each block.  We first
+give the matrix-to-tensor dictionary, so that neither of the two physical
+ranks is replaced by a surrogate.
+
+\subsection{The coefficient field and the phase-to-tensor dictionary}
+\label{phase:dictionary}
+
+Throughout this section, $\mathbb K$ is a field of characteristic two containing
+an element $\omega$ of order three.  Thus $\mathbb F_4$ and every extension of
+$\mathbb F_4$ are permitted.  Position labels and all exponents belong to
+$G=\mathbb F_3^n$, whereas matrix entries belong to $\mathbb K$.
+Put $m=|G|=3^n$.  The integer $m$ has image $1$ in $\mathbb K$;
+an occurrence of $m$ in an ordinary rank or counting inequality is instead
+the positive integer $3^n$.  Division by two in a position or exponent
+means multiplication by $2$ in $\mathbb F_3$.
+
+For $a,k\in G$, define the phase reflection on the basis $(e_x)_{x\in G}$ by
+\begin{equation}
+ T_{a,k}e_y=\omega^{\,k\cdot(a/2-y)}e_{a-y},\qquad
+ W_R(a,k)=\tr(RT_{a,k}).
+ \label{phase:transform}
+\end{equation}
+This is the centered-Weyl convention
+$T_{a,k}=D(a,k)T_{0,0}$, with
+$D(a,k)e_y=\omega^{k\cdot(y+a/2)}e_{y+a}$.
+
+\begin{lemma}[Exact inversion and complete physical cuts]
+\label{phase:physical}
+The phase reflections form a trace-orthonormal basis of
+$\operatorname{Mat}_m(\mathbb K)$:
+\[
+ \tr T_{a,k}=1,\qquad
+ \tr(T_{a,k}T_{b,l})=\mathbf1_{(a,k)=(b,l)},\qquad
+ R=\sum_{a,k}W_R(a,k)T_{a,k}.
+\]
+In particular, $W_I$ is the constant-one function.  If
+\[
+ B(R)=\#\{(a,k)\in G^2:W_R(a,k)\ne1\},
+\]
+there is an explicitly specified four-tensor $\mathcal A_R$ whose two
+complete physical ranks satisfy
+\begin{equation}
+ \R(\mathcal A_R)=B(R),\qquad
+ \C(E-\mathcal A_R)=m\rk R.
+ \label{phase:actual-prices}
+\end{equation}
+Here the four indices all range over $G$,
+$E(x,u;v,y)=\mathbf1_{x=v}\mathbf1_{u=y}$,
+the first cut has row $(x,y)$ and column $(v,u)$, and the second cut has
+row $(x,u)$ and column $(v,y)$.
+\end{lemma}
+
+\begin{proof}
+The only fixed position of $y\mapsto a-y$ is $a/2$, where the phase is
+one, so $\tr T_{a,k}=1$.  The product $T_{a,k}T_{b,l}$ translates positions
+by $a-b$, and therefore has trace zero unless $a=b$.  When $a=b$, its
+diagonal is the character
+$y\mapsto\omega^{(k-l)\cdot(y-a/2)}$.  Its sum is zero unless $k=l$;
+when $k=l$ the sum is $m=1$ in $\mathbb K$.  There are $m^2$ such
+trace-orthonormal matrices, which proves the basis and inverse assertions.
+
+For $a,l\in G$, introduce a Bell vector and its algebraic dual
+\[
+ \beta_{a,l}=\sum_{t\in G}\omega^{l\cdot t}e_{t+a}\otimes e_t,
+ \qquad
+ \beta^*_{a,l}=\sum_{t\in G}\omega^{-l\cdot t}e^*_{t+a}\otimes e^*_t.
+\]
+Their pairings are
+$\beta^*_{a,l}\beta_{b,j}=\mathbf1_{(a,l)=(b,j)}$ by character
+orthogonality.  In particular, no complex conjugation, positivity or
+characteristic-zero normalization is being assumed.  The matrices
+$\Pi_{a,l}=\beta_{a,l}\beta^*_{a,l}$ are a complete family of orthogonal
+rank-one idempotents.  Set
+\[
+ A_R=\sum_{a,l}\bigl(1-W_R(a,2l)\bigr)\Pi_{a,l},\qquad
+ \mathcal A_R(x,u;v,y)=(A_R)_{(x,y),(v,u)}.
+\]
+The first matrix is diagonal in the Bell basis, and the map $l\mapsto2l$
+permutes $G$.  Thus its rank is exactly $B(R)$.
+
+For completeness, calculate the second cut entrywise.  The second-wire
+partial transpose of $\Pi_{a,l}$ sends $e_v\otimes e_y$ to
+\[
+ \omega^{l\cdot(y-v+a)}e_{y+a}\otimes e_{v-a}.
+\]
+In center/difference coordinates
+$c=(v+y)/2$ and $t=(v-y)/2$, it preserves $c$ and sends
+\[
+ e_t\longmapsto\omega^{l\cdot(a-2t)}e_{a-t}=T_{a,2l}e_t.
+\]
+Consequently the center/difference permutation makes the second cut of
+$E-\mathcal A_R$ the direct sum, over all $m$ centers, of
+\[
+ \sum_{a,l}W_R(a,2l)T_{a,2l}=R.
+\]
+This proves the other equality in \eqref{phase:actual-prices} for the full
+$m^2$-by-$m^2$ cut matrices.
+\end{proof}
+
+\subsection{One bilinear observation per block}
+\label{phase:main-subsection}
+
+Fix integers $h,b\ge1$, write $D=3^h$ and $m=D^b$, and split
+$G=(\mathbb F_3^h)^b$ into $b$ blocks.  For
+$a=(a_1,\ldots,a_b)$ and $k=(k_1,\ldots,k_b)$ define
+\[
+ z_i=a_i\cdot k_i\in\mathbb F_3.
+\]
+No separability, symmetry or degree bound is imposed on the next function.
+
+\begin{theorem}[Rank and support for arbitrary interacting bilinear observations]
+\label{phase:bilinear}
+Let $F:\mathbb F_3^b\to\mathbb K$ be arbitrary, and let $R$ be the
+unique matrix with
+\[
+ W_R(a,k)=F(a_1\cdot k_1,\ldots,a_b\cdot k_b).
+\]
+Then, with the literal exception count $B=B(R)$,
+\begin{equation}
+ m\rk R+B\ \ge\ \left(\frac{D(D+2)}3\right)^b.
+ \label{phase:main-bound}
+\end{equation}
+Equivalently, the explicit tensor in Lemma~\ref{phase:physical} obeys
+\[
+ \R(\mathcal A_R)+\C(E-\mathcal A_R)
+ \ge \left(\frac{D(D+2)}3\right)^b.
+\]
+The conclusion holds over every field extension of the stated coefficient
+field.  It concerns exactly the displayed phase observations, not arbitrary
+phase symbols or arbitrary four-tensors.
+\end{theorem}
+
+The proof has four steps.  The inverse transforms of the three local
+characters have a common complete flag, even though the two nonidentity
+operators do not commute.  That flag gives actual nonzero diagonal entries
+of $R$, with their multiplicities.  Exact observation-fiber sizes price
+every phase exception.  A probability distribution on the diagonal patterns
+then joins the two counts without assuming independence of the function
+$F$ across blocks.
+
+\begin{lemma}[The local character flag]
+\label{phase:flag}
+For one block of size $D$, put $u=(1,\ldots,1)^t$ and let $v=e_0$ be the
+zero-position vector.  The inverse transforms of the functions
+$1$, $\omega^{a\cdot k}$, and $\omega^{2a\cdot k}$ are respectively
+\[
+ I,\qquad P=uv^t,\qquad Q=vu^t.
+\]
+There is one common complete flag on which both $P$ and $Q$ have diagonal
+profile consisting of one $1$ and $D-1$ zeros.
+\end{lemma}
+
+\begin{proof}
+From \eqref{phase:transform}, the inverse transform of
+$\omega^{t a\cdot k}$ has entry
+\[
+ \sum_{k\in\mathbb F_3^h}
+ \omega^{k\cdot((t+1/2)x+(t-1/2)y)}
+ =\mathbf1_{(t+1/2)x+(t-1/2)y=0}.
+\]
+For $t=0,1,2$, the constraint is respectively $x=y$, $y=0$, and $x=0$.
+
+Let $K=\ker u^t\cap\ker v^t$, of dimension $D-2$.  Since $D=1$ in
+the coefficient field,
+\[
+ u^tu=v^tv=u^tv=1,\qquad u+v\in K.
+\]
+Both $P$ and $Q$ kill $K$, both induce the identity on
+$(K+\langle u\rangle)/K$, and both induce zero on the remaining
+one-dimensional quotient $\mathbb K^D/(K+\langle u\rangle)$.
+Refining any flag inside $K$ proves the assertion.  The common flag does
+not imply commutation: $PQ=uu^t$ and $QP=vv^t$, which are distinct.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{phase:bilinear}]
+Use the product of the local flagged bases.  Expand $F$ in its genuine
+finite Fourier expansion
+\[
+ F(z)=\sum_{t\in\mathbb F_3^b}\widehat F(t)\omega^{t\cdot z},
+ \qquad
+ \widehat F(t)=\sum_{z\in\mathbb F_3^b}F(z)\omega^{-t\cdot z}.
+\]
+The usual normalization $3^{-b}$ is $1$ in $\mathbb K$.
+Lemma~\ref{phase:flag} makes every local character operator upper
+triangular in the same basis.  Their tensor products, and hence their
+arbitrary linear combination $R$, are upper triangular in the product
+basis.  Commutation of local character operators is not required.
+
+Index a type of diagonal entry by $y\in\{0,1\}^b$: $y_i=0$ selects the
+one common $1$-slot of $P,Q$, while $y_i=1$ selects any of their $D-1$
+common zero-slots.  For $e(z)=F(z)-1$, that diagonal entry is
+\begin{equation}
+ d_y=\sum_{\supp z\subseteq\supp y}F(z)
+     =1+\sum_{\supp z\subseteq\supp y}e(z),
+ \qquad\text{with multiplicity }(D-1)^{|y|}.
+ \label{phase:diagonal}
+\end{equation}
+Indeed, a common $1$-slot sums all Fourier modes in that coordinate,
+which evaluates $F$ at $z_i=0$; a zero-slot retains only its zero Fourier
+mode, which sums over $z_i\in\mathbb F_3$.  The constant function one
+sums to $3^{|y|}=1$ in the coefficient field.  The principal submatrix on
+the nonzero diagonal entries is nonsingular and triangular.  Therefore
+\begin{equation}
+ \rk R\ge
+ \sum_{y\in\{0,1\}^b}(D-1)^{|y|}\mathbf1_{d_y\ne0}.
+ \label{phase:rank-witness}
+\end{equation}
+This is a lower bound on the actual rank, not a formula for that rank.
+
+The local fiber over zero of $a\cdot k$ has size
+\[
+ n_0=D+(D-1)D/3=\frac{D(D+2)}3.
+\]
+Here $a=0$ permits all $D$ momenta, and each of the $D-1$ nonzero values
+of $a$ permits $D/3$.  Each nonzero observation has fiber size
+\[
+ n_1=(D-1)D/3.
+\]
+Set $p=n_1/n_0=(D-1)/(D+2)$.  If
+$S=\{z:e(z)\ne0\}$, the exact exception count is
+\begin{equation}
+ B=n_0^b\sum_{z\in S}p^{|\supp z|}.
+ \label{phase:fibers}
+\end{equation}
+
+Now choose the coordinates of $y$ independently with
+$\Pr(y_i=1)=p$.  These are auxiliary real probabilities, not coefficient
+field elements.  By \eqref{phase:rank-witness},
+\[
+ \Pr(d_y\ne0)
+ =(1-p)^b\sum_{d_y\ne0}\left(\frac p{1-p}\right)^{|y|}
+ \le (1-p)^b\rk R,
+\]
+because $p/(1-p)=(D-1)/3\le D-1$.  If $d_y=0$, equation
+\eqref{phase:diagonal} implies that at least one $z\in S$ has
+$\supp z\subseteq\supp y$.  The union bound, requiring no independence
+among these events, gives
+\[
+ \Pr(d_y=0)\le\sum_{z\in S}p^{|\supp z|}=B/n_0^b.
+\]
+Adding the two inequalities and multiplying by $n_0^b$ gives
+\[
+ n_0^b\le[n_0(1-p)]^b\rk R+B=D^b\rk R+B,
+\]
+as required.  Every matrix identity is valid over $\mathbb K$, and over
+any extension of it, proving the stated field scope.
+\end{proof}
+
+\begin{corollary}[The restricted central target is excluded]
+\label{phase:exponent}
+For $D=3$, the lower bound is $5^b=m^{\log_3 5}$, where
+$\log_3 5=1.4649735\ldots>\sqrt2$.  For every fixed $D=3^h\ge3$, the
+exponent $\log_D(D(D+2)/3)$ is also strictly greater than $\sqrt2$.
+Thus these specified phase symbols cannot give two complete physical
+costs both bounded by $m^{\sqrt2-\delta}$ on a growing family, for any
+fixed $\delta>0$.
+\end{corollary}
+
+\begin{proof}
+For $D\ge3$, the function
+$(D+2)/(3D^{\sqrt2-1})$ is increasing: its logarithmic derivative has
+the sign of $(2-\sqrt2)D-2(\sqrt2-1)>0$.  At $D=3$ it equals
+$5/3^{\sqrt2}>1$.  Apply Theorem~\ref{phase:bilinear} to the sum of
+the two purported upper bounds.
+\end{proof}
+
+\subsection{Worked examples: a loose diagonal certificate and actual ranks}
+\label{phase:examples}
+
+For $D=3$, $b=1$, take $F(z)=\omega^z$.  Lemma~\ref{phase:flag} gives
+$R=uv^t$, of rank one.  Exactly the two nonzero observations are
+exceptional, each with a fiber of size two.  Hence
+\[
+ (\R(\mathcal A_R),\C(E-\mathcal A_R))=(4,3),\qquad
+ m\rk R+B=7.
+\]
+In fact $7$ is the minimum over all $64$ functions
+$F:\mathbb F_3\to\mathbb F_4$, attained exactly by $\omega^z$ and
+$\omega^{-z}$.  This small minimum can be seen without enumeration.
+Write $R=\alpha I+\beta P+\gamma Q$.  If $\alpha\ne0$, its two common
+zero-slots give rank at least two; a nonconstant-one symbol has at least
+two exceptions, so the price is at least eight, while the constant-one
+symbol has price nine.  If $\alpha=0$, the zero matrix has price nine;
+when both $\beta,\gamma$ are nonzero the rank is two and the same
+eight-price bound applies.  When exactly one is nonzero the rank is one.
+A nonzero scalar multiple of $\omega^{\pm z}$ agrees with one on exactly
+one observation fiber, whose largest size is five.  Price seven occurs
+exactly when that scalar is one.  The theorem's all-parameter lower
+bound five is therefore not asserted to be sharp even at one block.
+
+For a genuinely interacting example, take $D=3$, $b=2$, and
+\[
+ F(z_1,z_2)=1+\mathbf1_{(z_1,z_2)=(0,0)}.
+\]
+This is not a product of two one-coordinate functions.  All four
+diagonal types in \eqref{phase:diagonal} vanish, so the common-flag
+rank lower bound is zero.  Nevertheless the actual matrix has rank
+six.  To verify this explicitly, put $N=P+Q$ in dimension three.
+Then $N^2=(u+v)(u+v)^t\ne0$ and $N^3=0$; also $\rk N=2$.
+The inverse transform of $\mathbf1_{z=0}$ is $I+N$, and therefore
+\[
+ R=I\otimes I+(I+N)\otimes(I+N)
+   =N\otimes I+I\otimes N+N\otimes N.
+\]
+Choose a Jordan basis with $Ne_0=0$, $Ne_1=e_0$, $Ne_2=e_1$.
+For a vector $\sum_{i,j=0}^2x_{ij}e_i\otimes e_j$, the kernel
+equations are
+$x_{i+1,j}+x_{i,j+1}+x_{i+1,j+1}=0$, with out-of-range entries zero.
+They give
+\[
+ x_{22}=x_{21}=x_{12}=0,\quad
+ x_{20}=x_{02}=x_{11},\quad x_{10}=x_{01}+x_{11}.
+\]
+Exactly $x_{00},x_{01},x_{11}$ are free, proving nullity three and rank
+six.  The sole exceptional observation fiber has size $5^2=25$, so
+\[
+ (\R(\mathcal A_R),\C(E-\mathcal A_R))=(25,54),\qquad
+ m\rk R+B=79.
+\]
+The checker reconstructs the two literal $81$-by-$81$ cut matrices in
+this example; the diagonal count is not substituted for either rank.
+
+\subsection{Why the common flag does not extend to two adjacent shears}
+\label{phase:shears}
+
+It is necessary to delimit the preceding proof mechanism.  In one block
+of positions $\mathbb F_3^3$, replace the scalar observation $a\cdot k$
+by the pair
+\[
+ s(a,k)=a_2k_1,\qquad t(a,k)=a_3k_2.
+\]
+The next statement records both the failure of the common-flag argument
+and a separate bound for this particular replacement.  It does not make
+a claim for larger arrays of bilinear observations.
+
+\begin{proposition}[A genuine flag failure and its seven-orbit repair]
+\label{phase:two-shears}
+The inverse transforms of the joint characters
+$\omega^{\lambda s+\mu t}$ are permutation matrices on the $27$
+positions.  They are not simultaneously triangularizable over
+$\mathbb K$, nor over any field extension of it.
+
+For $b$ such blocks put $m=27^b$ and let an arbitrary
+$F:\mathbb F_3^{2b}\to\mathbb K$ prescribe the phase symbol through
+these $2b$ observations.  If $F(0)=1$, then
+\[
+ \rk R\ge7^b,\qquad m\rk R\ge189^b.
+\]
+If $F(0)\ne1$, then $B(R)\ge225^b$.  In particular, every such
+symbol obeys $m\rk R+B(R)\ge189^b$.
+\end{proposition}
+
+\begin{proof}
+Let $L=\lambda E_{12}+\mu E_{23}$ be a matrix over the label field
+$\mathbb F_3$.  In the inverse-transform entry at $(x,y)$, summation
+over $k$ imposes
+\[
+ (I+2L)x=(I-2L)y.
+\]
+Both coefficient matrices are invertible because $L^3=0$.
+The resulting permutation of positions is
+\begin{equation}
+ g_{\lambda,\mu}=(I+2L)^{-1}(I-2L)=I-L-L^2,
+ \label{phase:cayley}
+\end{equation}
+or explicitly
+\[
+ (x_1,x_2,x_3)\longmapsto
+ (x_1-\lambda x_2-\lambda\mu x_3,\ x_2-\mu x_3,\ x_3).
+\]
+In particular, the two elementary modes are the permutations associated
+with $p=I-E_{12}$ and $q=I-E_{23}$.  Their commutator on positions is
+\[
+ pqp^{-1}q^{-1}=I+E_{13}:
+ (x_1,x_2,x_3)\longmapsto(x_1+x_3,x_2,x_3).
+\]
+On the $27$-dimensional coefficient space this permutation has nine
+fixed positions and six disjoint three-cycles.  Its eigenvalues in
+$\mathbb K$ are $1$ with multiplicity $15$, and $\omega,\omega^2$
+each with multiplicity $6$.  Thus its ranks after subtracting
+$I,\omega I,\omega^2 I$ are respectively $12,21,21$.
+The commutator of two invertible upper triangular matrices has all
+diagonal entries one and is unipotent.  The nontrivial cube-root
+eigenvalues just exhibited contradict simultaneous triangularizability.
+Here the $3$-by-$3$ position shear is defined in characteristic three;
+its $27$-by-$27$ permutation representation is over characteristic two.
+Conflating these two fields would miss the obstruction.
+
+There is, however, a different common invariant space.  The two
+elementary shears generate the full upper unitriangular group on
+$\mathbb F_3^3$.  Its orbits are the origin and, for each last nonzero
+coordinate $j\in\{1,2,3\}$ and each nonzero value at $j$, the vectors
+with that last nonzero coordinate and value.  There are seven orbits,
+of sizes
+\[
+ 1,1,1,3,3,9,9.
+\]
+Indeed, for $x_3\ne0$, the $E_{23}$ and $E_{13}$ shears change
+$x_2,x_1$ arbitrarily; for $x_3=0,x_2\ne0$, the $E_{12}$ shear changes
+$x_1$ arbitrarily; and the remaining three positions are fixed.
+The seven orbit-sum vectors are independent and fixed by every
+$g_{\lambda,\mu}$ in \eqref{phase:cayley}.
+
+Tensoring these fixed spaces gives dimension $7^b$.  The Fourier
+expansion of the arbitrary interacting function $F$ expresses $R$
+as a linear combination of tensor products of the character-mode
+permutations.  Every such product is the identity on this fixed
+space.  The sum of its Fourier coefficients is $F(0)$.  Thus
+$R$ acts there as $F(0)I$, and when $F(0)=1$ its rank is at least
+$7^b$.
+
+If $F(0)\ne1$, every phase point with all observations zero is an
+exception.  In one block the equation $a_2k_1=0$ has five choices
+for $(a_2,k_1)$, independently $a_3k_2=0$ has five choices for
+$(a_3,k_2)$, and $a_1,k_3$ are arbitrary.  The zero fiber therefore
+has size $5\cdot5\cdot3^2=225$, and over $b$ blocks has size $225^b$.
+This proves the dichotomy and the uniform lower bound.
+\end{proof}
+
+The exponents of $189^b$ and $225^b$, measured in $m=27^b$, are
+$\log_{27}189=1.5904145\ldots$ and
+$\log_{27}225=1.6433156\ldots$.  Thus this particular attempted
+extension is still excluded at the complete central price, but by
+an orbit argument rather than by the failed common flag.
+
+\subsection{Scope of the exact finite checks}
+\label{phase:checks}
+
+The accompanying standard-library checker uses exact arithmetic in
+$\mathbb F_4$.  It checks every one of the $64$ one-block $D=3$
+profiles against the actual $3$-by-$3$ inverse transform and both full
+$9$-by-$9$ physical cuts.  It also checks all $64$ one-block $D=9$
+profiles, all $512$ binary-valued two-block $D=3$ profiles, and $64$
+deterministically seeded $\mathbb F_4$-valued two-block profiles.
+The ordinary rank, diagonal lower count and weighted exception count
+are computed separately.  The interacting example above and
+unrestricted phase profiles receive literal $81$-by-$81$ cut checks.
+For the two-shear example the checker constructs all nine character
+modes from their phase symbols, verifies the commutator and seven
+orbit vectors, and checks the stated alternative on all $512$
+binary-valued functions of the two observations.  These bounded
+checks do not replace any of the proofs above.
+
+\section{Projected tensor banks: a bound using actual capacities}
+\label{sec:pooled}
+
+This section gives a supporting result with no assumption about local
+planes or phase observations. Its purpose is to make the dimension
+accounting in a projected-frame application explicit. We do not nominate
+the complex version of the pooled-span inequality as new: it follows
+from the partial-transpose rank theorem discussed in
+Section~\ref{sec:prior}. The proof below works over every field.
+
+\begin{lemma}[Common scalar compression over an extension]
+\label{pool:compression}
+Let \(\mathcal V\subseteq\operatorname{Mat}_n(F)\) have dimension
+\(d\ge1\) and contain an invertible matrix \(H\). If \(h\) is a
+nonnegative integer and \(hd\le n\),
+there are a field extension \(K/F\), a linear functional
+\(\sigma:\mathcal V_K\to K\), and matrices
+\(L\in K^{h\times n}\), \(X\in K^{n\times h}\) such that
+\[
+ \sigma(H)=1,\qquad LBX=\sigma(B)I_h
+ \quad(B\in\mathcal V_K).
+\]
+Here \(\mathcal V_K=K\otimes_F\mathcal V\). The conclusion is a rank
+witness after extension, not a claim of a base-field encoder of that size.
+\end{lemma}
+\begin{proof}
+The case \(h=0\) is vacuous. Otherwise, let \(x_1,\ldots,x_h\) be
+columns whose \(nh\) coordinates are algebraically independent variables,
+and let \(K\) be the rational function field in these variables over \(F\).
+Consider the \(K\)-linear map
+\[
+ \Phi:\mathcal V_K^h\longrightarrow K^n,
+ \qquad (B_1,\ldots,B_h)\longmapsto\sum_j B_jx_j.
+\]
+Let \(\mathcal W\) be the span in \(\mathcal V_K\) of every component
+of every tuple in \(\ker\Phi\). We claim \(H\notin\mathcal W\).
+If it were, grouping a finite linear combination of such components by
+their component index would give \(h\) tuples
+\((B_{i1},\ldots,B_{ih})\in\ker\Phi\) satisfying
+\(\sum_i B_{ii}=H\). For any constant column \(v\in F^n\), formally
+differentiate the identity \(\sum_j B_{ij}x_j=0\) in the variables of
+\(x_i\), in direction \(v\). This gives
+\[
+ B_{ii}v=-\sum_j (\partial_{i,v}B_{ij})x_j\in\im\Phi.
+\]
+To justify membership, express every \(B_{ij}\) in one fixed
+\(F\)-basis of \(\mathcal V\). Differentiation changes only its rational
+coefficients, so \(\partial_{i,v}B_{ij}\) remains in \(\mathcal V_K\).
+Formal differentiation of rational functions is valid in every
+characteristic. Summing over \(i\) shows \(Hv\in\im\Phi\) for all
+constant basis vectors \(v\), hence \(\im\Phi=K^n\).
+But at least one of the kernel tuples is nonzero, because their diagonal
+sum is invertible. Therefore
+\(\rk\Phi<hd\le n\), a contradiction.
+
+Choose \(\sigma\) vanishing on \(\mathcal W\) with \(\sigma(H)=1\).
+For each \(i\), the rule
+\[
+ \sum_j B_jx_j\longmapsto\sigma(B_i)
+\]
+defines a well-defined linear functional on \(\im\Phi\): the difference
+of two representations is a kernel tuple, each of whose components is
+annihilated by \(\sigma\). Extend these functionals to \(K^n\) and
+use them as the rows of \(L\). Let \(X\) have columns \(x_j\).
+The resulting identities are \(LBx_j=\sigma(B)e_j\), as required.
+\end{proof}
+
+Allow rectangular paired wires: \(x,b\) have \(N_X\) labels and
+\(u,y\) have \(N_Y\) labels. Define the two physical cuts exactly as in
+\eqref{eq:cuts}; both have order \(N_XN_Y\). Let
+\[
+ E(x,u;b,y)=H_X(x,b)H_Y(u,y),
+ \qquad H_X\in\operatorname{GL}_{N_X}(F),\quad
+ H_Y\in\operatorname{GL}_{N_Y}(F).
+\]
+The third grouping is \((x,b)\mid(u,y)\). A common space of its
+first-wire factors is more restrictive than a bound on each physical cut.
+
+\begin{theorem}[Pooled first-wire span]\label{pool:theorem}
+Suppose \(E=\sum_iT_i\), and there is a \(d\)-dimensional space
+\(\mathcal V\subseteq\operatorname{Mat}_{N_X}(F)\), containing \(H_X\),
+such that every \(T_i\) can be written
+\[
+ T_i(x,u;b,y)=\sum_j P_j(x,b)Q_{ij}(u,y),\qquad P_j\in\mathcal V.
+\]
+Then
+\begin{equation}\label{eq:pooled}
+ \sum_i\min\{\R(T_i),\C(T_i)\}\ge\frac{N_XN_Y}{d}.
+\end{equation}
+The ranks are those of the complete tensors. The same conclusion holds
+if the displayed factorization exists only over an extension, with \(d\)
+measured over that extension.
+\end{theorem}
+\begin{proof}
+First enlarge the paired first wire by a factor of any positive integer
+\(e\): replace \(P_j\) by \(P_j\otimes I_e\) and \(H_X\) by
+\(H_X\otimes I_e\). Each physical rank is multiplied by \(e\), after
+fixed index permutations. The matrix space still has dimension \(d\).
+Apply Lemma~\ref{pool:compression} with
+\(h_e=\lfloor eN_X/d\rfloor\). Restrict the first paired wire using
+its two maps. Each transformed tensor is
+\[
+ I_{h_e}\otimes B_i,
+ \qquad B_i=\sum_j\sigma(P_j\otimes I_e)Q_{ij},
+ \qquad \sum_i B_i=H_Y.
+\]
+In either physical cut its rank is exactly \(h_e\rk B_i\), allowing
+a transpose or a fixed permutation of indices. Four-leg restrictions do
+not increase either original amplified rank. Thus
+\[
+ e\min\{\R(T_i),\C(T_i)\}\ge h_e\rk B_i.
+\]
+Sum over \(i\), use \(\sum_i\rk B_i\ge\rk H_Y=N_Y\), divide by
+\(e\), and let \(e\) tend to infinity. All original ranks and dimensions
+are fixed. Since \(h_e/e\to N_X/d\), this proves \eqref{eq:pooled}.
+Extension preserves the rank of a base-field matrix by the nonzero-minor
+criterion. The amplification and extension are proof devices; they are
+not free operations in an algorithm.
+\end{proof}
+
+\begin{corollary}[A coefficient bank]\label{pool:bank}
+Let \(A\) belong to the span of tensors \(S_1,\ldots,S_q\) whose
+third-grouping ranks are at most \(d_1,\ldots,d_q\), respectively.
+Then
+\begin{equation}\label{eq:bank}
+ \R(A)+\C(E-A)\ge
+ \frac{N_XN_Y}{1+\sum_{j=1}^q d_j}.
+\end{equation}
+The denominator can be replaced by the actual dimension of the pooled
+first-wire span of all the \(S_j\), together with \(H_X\).
+\end{corollary}
+\begin{proof}
+A rank factorization in the third grouping expresses \(S_j\) as at
+most \(d_j\) products \(P(x,b)Q(u,y)\). Pool their first factors and
+\(H_X\). Both \(A\) and \(E-A\) belong to the resulting product space.
+Apply Theorem~\ref{pool:theorem}, and bound its two minima above by
+\(\R(A)\) and \(\C(E-A)\), respectively.
+\end{proof}
+
+\subsection{What this proves for the recorded early-order application}
+\label{sec:scope454}
+
+The source application numbered \(454\) used a particular binary capped
+exterior frame and coefficient tensors
+\[
+ J[a,i]=[s^a t^i]P(1+s,1+t).
+\]
+Its intended early bank contains \emph{all} angular indices \(i\) but only
+\(0\le a\le\lfloor\alpha K\rfloor\), where \(0\le\alpha\le1\) is fixed.
+A precise, self-contained implication of
+Corollary~\ref{pool:bank} is the following. Suppose a sequence of such
+banks is supplied on a common paired frame, the number of tensors is
+\(2^{o(K)}\), and their complete third-grouping ranks have the uniform
+bound
+\begin{equation}\label{eq:454-premise}
+ \rk_{(x,b)\mid(u,y)}J[a,i]
+       \le 2^{(2\Htwo(\alpha/2)+o(1))K}.
+\end{equation}
+Here \(\Htwo(t)=-t\log_2t-(1-t)\log_2(1-t)\), with
+\(\Htwo(0)=\Htwo(1)=0\), and the \(o(1)\) is uniform in the bank.
+If the actual two paired wire dimensions satisfy
+\(\log_2N_X=\log_2N_Y=K-o(K)\), then every \(A\) in the span of the bank obeys
+\begin{equation}\label{eq:454-square}
+ \R(A)+\C(E-A)
+ \ge 2^{(2-2\Htwo(\alpha/2)-o(1))K}.
+\end{equation}
+Indeed, pool all rank factorizations, include the endpoint pairing, and
+apply \eqref{eq:bank}. Polynomially many angular orders cannot be
+discarded without explanation, but they contribute only \(o(K)\) to
+this logarithmic bound.
+
+For \(\alpha=0.10\), the exponent in \eqref{eq:454-square} is about
+\(1.427206\), greater than \(\sqrt2\). The boundary is the unique
+\(\alpha\in(0,1)\) with
+\(2\Htwo(\alpha/2)=2-\sqrt2\), approximately \(0.1030753\).
+These numbers describe the conditional consequence of the explicit rank
+and dimension premises; they do not verify those premises for an
+unspecified projection.
+
+There is a corresponding rectangular implication. Fix \(0<\xi<1/2\).
+Suppose \(A\) belongs to the span of the early bank together with additional
+low and high banks. Assume those additional banks vanish on one common
+four-leg restriction, and that this restriction preserves \(E\) as a
+product \(H_X\otimes H_Y\) of nonsingular pairings, with actual dimensions
+\[
+ \log_2N_X=(\Htwo(\xi)-o(1))K,
+ \qquad \log_2N_Y=K-o(K),
+\]
+and the remaining early bank satisfies \eqref{eq:454-premise} on that
+restriction. Four-leg restriction does not increase either charged cut.
+The bound is then
+\begin{equation}\label{eq:454-pocket}
+ \R(A)+\C(E-A)\ge
+ 2^{(1+\Htwo(\xi)-2\Htwo(\alpha/2)-o(1))K}.
+\end{equation}
+At \(\xi=0.1\), \(\alpha=0.005\), this exponent is about
+\(1.418572\), again greater than \(\sqrt2\). The product of the
+\emph{actual pocket dimensions} appears in this calculation; the pocket
+cannot be charged as two full-size wires.
+Nonsingularity is also essential: restricting the two ends of an identity
+pairing to disjoint coordinate subsets gives positive wire dimensions
+but a zero pairing. Dimensions alone would therefore not justify a
+positive lower bound of the form \eqref{eq:454-pocket}.
+
+\paragraph{Certification boundary for the original frame.}
+This paper proves \eqref{eq:bank} and the implications
+\eqref{eq:454-square}--\eqref{eq:454-pocket} in full. It does not provide
+an independent self-contained certification that the original capped
+frame meets their premises. That certification requires the original
+nondegenerate primitive-frame construction, its near-central capacity
+estimate, the cap contraction cutoff, the covariance exchanging a
+shifted third cut with the original row cut, and the complete projected
+coefficient estimate. The rectangular variant additionally requires
+the compatible pocket construction and uniform vanishing of the edge
+banks with fixed slack. In the preserved record these are in sections
+170, 175, 180--181, 190, 305, 321--322, and 325; the supporting pooled
+argument is in 239--240 and 334. The extension allowing three permuted
+banks requires the additional mixed-pairing argument of section 334;
+it is not asserted by Corollary~\ref{pool:bank} alone.
+
+Accordingly, the numerical original-frame assertion is retained as a
+precisely delimited application requiring these further premises, not as
+a third independently certified main result of this paper. In particular,
+neither arbitrary later-order masks nor arbitrary encoders or projected
+subspaces are ruled out. This is the point at which importing only a
+formal coefficient degree would lose essential rank and capacity data.
+
+
+\section{Closest primary results and the remaining priority question}
+\label{sec:prior}
+
+The comparison below separates a proved mathematical statement from a
+claim about its historical priority. The latter is not settled by a
+finite search, a source-recovery exercise, or agreement among AI proof
+workers. No firstness or optimality assertion is made in this paper.
+
+\subsection{Compression and the fixed-plane theorem}
+
+Barr\'{\i}a and Halmos \cite[p.~373]{barria-halmos} already supply the
+matrix-compression ingredient used in Lemma~\ref{lp:plane-compression}.
+Our use of an algebraic closure makes their infinite-field scope
+sufficient. Neither that ingredient nor the existence of an
+anti-invariant subspace is a novelty claim here.
+
+Prasad and Ram \cite[Definition~1 and Main Theorem]{prasad-ram} count
+subspaces \(U\) with \(\dim(U+XU)=2\dim U\) for an arbitrary operator
+over a finite field, in terms of its invariant-subspace counts. Ram
+\cite[Theorem~6.4 and Corollary~6.5]{ram} gives formulas for more general
+subspace profiles and for iterated anti-invariant subspaces. These are
+stronger enumerative results about the one-operator ingredient. They do
+not state a weighted inequality for two physical reshufflings of the
+same tensor. Their references also identify earlier existence and
+maximum-dimension work of Sourour and Kn\"uppel--Nielsen; those original
+articles were not independently inspected in this review, and no claim
+about the absence of further relevant results in them is warranted.
+
+The distinct argument preserved in Theorem~\ref{lp:fixed-planes} is the
+combination of the physical flip restriction, the two minimizing-scalar
+cases, fixed nonnegative evaluation weights, and recursion against
+arbitrarily coupled masks. The closest inspected compression results
+alone do not give \eqref{lp:fixed-plane-price}. In particular, replacing
+the physically linked pencils by unrelated ones makes the conclusion
+false, as the explicit example shows. The coherent-exception corollary
+also charges both ranks of its retraction, including superpositions of
+exception locations. These are useful, precisely scoped contributions
+even though no claim of globally established priority is made.
+
+\subsection{Three-cut inequalities and pooled spans}
+
+Song, Chen, Sun, and Hu \cite[author preprint, Theorem~9, proving
+Conjecture~1, equation~(2)]{song-chen-sun-hu} prove, for complex bipartite matrices,
+\[
+ \rk(M^\Gamma)\le\operatorname{Sr}(M)\rk(M),
+\]
+where \(\Gamma\) is partial transpose and \(\operatorname{Sr}\) is the
+operator Schmidt rank, equivalently the dimension of the block span.
+Their matrix theorem requires no positivity assumption on \(M\).
+Applied in both directions, it compares the two physical ranks of a
+tensor whose third-grouping rank is at most \(d\). Rank subadditivity
+then gives the complex version of \eqref{eq:pooled}. The present proof
+instead uses a common scalar compression and an amplification limit,
+and explicitly works over every field. We do not infer a characteristic-two
+theorem merely by quoting a result stated over \(\mathbb C\), and we
+make no separate priority claim for the pooled-span principle or its
+field scope. This established antecedent is one reason to retain
+Section~\ref{sec:pooled} as supporting material rather than promote it
+as an additional independent main result.
+
+\subsection{Phase formalism and uncertainty inequalities}
+
+The odd-dimensional Weyl and phase-point formalism is established.
+Gross \cite[Theorem~6]{gross} records the trace, orthogonality,
+tensor-factorization, and parity properties in the complex quantum
+setting. We use that formalism algebraically over characteristic two,
+and supply the trace-dual and complete-cut calculations. The position
+field remains ternary. Complex positivity, Hermitian spectral arguments,
+and analytic uncertainty estimates are not being transferred to
+\(\F_4\).
+
+An especially relevant characteristic-free comparison is
+Goldstein--Guralnick--Isaacs \cite[Theorem~B]{ggi}. For a nonzero vector
+\(v\) in a permutation module on a finite transitive \(G\)-set \(S\),
+over an arbitrary field, they prove
+\[
+ |\supp v|\,\dim\Span\{vg:g\in G\}\ge|S|.
+\]
+Their proof uses supports of a basis of translates to cover \(S\).
+Borello--Willems--Zini \cite[Theorem~2.4 and Corollary~2.6]{bwz} give
+the corresponding group-algebra bound
+\(|\supp f|\rk(T_f)\ge|G|\), where \(T_f\) is multiplication by a
+nonzero group-algebra element, and the resulting group-code distance
+bound. Chen--Fan--Luo \cite[Theorem~3.12 and Corollary~3.13]{cfl}
+sharpen this transitive-module framework using the block associated
+with the support. Their Fourier rank-support formulation has the
+additional split semisimplicity hypotheses stated in that work.
+
+Those theorems concern the support and generated-module dimension of
+the same nonzero element. In \eqref{eq:front-phase}, the error support
+belongs to \(W_R-1\), while the rank is that of \(R\), not of its
+error transform. The observation fibers have unequal cardinalities.
+The common flag and its diagonal multiplicities are what permit the
+specific weighted bound here. Substituting an ordinary Fourier support
+product does not prove it. The preserved contribution is therefore
+the explicit identity-centered rank--error inequality for all nonlinear
+profiles of the stated observations, together with its exact physical
+interpretation. The two-shear example is a boundary calculation with
+a separate proof, not a theorem for all noncommuting observation systems.
+
+\subsection{Access and priority limits}
+
+The full primary texts of the Prasad--Ram, Ram, Song--Chen--Sun--Hu,
+Gross, Goldstein--Guralnick--Isaacs, Borello--Willems--Zini, and
+Chen--Fan--Luo sources above were available during this review, and
+the cited statements, definitions, and selected relevant proof passages
+were inspected.
+For Barr\'{\i}a--Halmos, indexed primary pages supplied the definition
+on p.~370 and the exact theorem on p.~373, with portions of later proof
+pages. Direct retrieval of the complete publisher PDF returned a security
+page. The full original proof was not retrieved, and no access control
+was bypassed. The proof of the needed compression case is supplied here
+to avoid an omitted dependency.
+
+The focused comparison did not identify an inspected primary theorem
+stating either \eqref{eq:front-planes} with arbitrary coupled masks or
+\eqref{eq:front-phase} with its specified identity-centered error and
+fiber weights. This is the precise limit of the priority assessment.
+It is not a claim that no equivalent theorem exists elsewhere. The
+remaining historical question concerns these complete inequalities and
+their combination of hypotheses, not the already established
+compression or phase formalism.
+
+\section{Computation, source scope, and responsibility}
+\label{sec:verification}
+
+\subsection{Resource interpretation}
+
+Theorems in this paper are rank lower bounds. Extending the coefficient
+field, choosing generic subspaces, or amplifying by an identity supplies
+rank witnesses; none of these steps is assigned zero cost in a positive
+construction. The fixed-plane proof does not supply an algorithm for
+finding a useful tensor outside its hypothesis. The pooled-span proof
+does not promise that its rational-function compression can be realized
+over the original finite field with the same dimension.
+
+In the phase setting, an explicit inverse transform can be computed by
+\(O(m^3)\) coefficient-field operations: for each matrix entry, its
+midpoint fixes the position label and at most \(m\) momenta are summed.
+Straightforward phase indexing uses an additional polynomial factor in
+\(hb\). Ordinary elimination of the resulting \(m\times m\) matrix
+also uses \(O(m^3)\) field operations. Computing the entire error count
+requires all \(m^2\) phase values, or the weighted observation table
+when the specified structure is known. Writing a complete physical cut
+requires \(m^4\) entries, and naive elimination on that cut uses
+\(O(m^6)\) field operations. The exact physical identities avoid that
+last computation for a supplied structured profile; they do not make
+profile discovery free. Polynomial dependence on \(m\) is not polynomial
+dependence on \(\log m\).
+
+The originating integer-factorization objective was a rigorously costed
+method for generic balanced semiprimes supplied as the integer alone,
+with a meaningful advantage over the appropriate established classical
+or quantum baseline. It remains unsolved. A coefficient-to-factor
+reduction requires a costed coefficient evaluator. A successful tensor
+proposal would additionally require both complete cuts, the actual
+logical frame capacity, an effective uniform construction, and all
+contraction and factor-recovery costs. The obstructions here settle
+restricted tensor questions; they neither implement that algorithm nor
+lower-bound unrestricted factoring.
+
+\subsection{Reproducible finite checks}
+
+The accompanying standalone file \texttt{local-rank-checks.py} uses
+only the Python standard library and exact finite-field arithmetic.
+It rebuilds the phase transform and both physical cuts from their
+entries, instead of substituting the asserted rank formulas into a test.
+Its finite controls include all \(65,536\) binary local tensors on four
+two-dimensional legs, all \(256\) coefficient masks over \(\F_4\) in the
+specified two-site product of planes, the worked plane examples, all \(64\)
+one-block \(\F_4\) observation profiles at \(D=3\), interacting
+two-block profiles, and the actual permutation commutator for the
+two-shear failure. The one-block exhaustive minimum is \(7\), whereas
+the general proved lower bound is \(5\); this prevents an accidental
+optimality claim. The interacting example has a zero diagonal-count
+lower bound but positive actual rank, distinguishing a certificate
+from an exact rank formula. Exact ranks and the tested finite ranges
+are printed by the checker. These are controls on conventions and
+examples, not substitutes for the all-parameter proofs.
+
+\subsection{Original evidence and accessible sections}
+
+The complete current master was accessible through original section
+462, including the corrections and failed approaches, in the preserved
+version 71 file. Its original version-70 archive through section 462
+has 1,767,795 bytes. The current master has 1,797,873 bytes and SHA-256
+\begin{center}\small\ttfamily
+053d431e34e681cb8c5a6b26823a66e30c099c56b79604d2a7e6a888c094f9eb
+\end{center}
+Its exact source identifier is retained as the link target in
+\href{https://chatgpt.com/space/file/libfile_fde3_f-a475b899d9d48191bb7002342a9fd7d4_613d791a52808191a35a409b902e2bdb}{the preserved master record}.
+The corresponding 403,006-byte laboratory is
+\href{https://chatgpt.com/space/file/libfile_fde3_f-ab237f3fa8c481919f70587677a334a4_613d791a52808191a35a409b902e2bdb}{the preserved original laboratory}.
+These account-scoped provenance links may require access; no proof in
+this paper requires the reader to open them.
+
+The recovered mathematical cores are original sections 285 and the
+coherent-exception part of 286, and section 385 with its phase
+normalization from 371. Sections 239--240 and 334 support the
+pooled-span argument. The projected-frame source section 454 and the
+dependencies listed in Section~\ref{sec:scope454} were accessible, but
+their complete frame construction is not certified as part of this
+manuscript. The project rules, exact goal, and mandatory checkpoint
+sections 151--159 were reread for recovery. The older source attachment
+ending at section 159 was not substituted for the later master.
+Original files and the earlier arithmetic, Johnson, crossing, and
+affine MinRank manuscripts are preserved intact.
+
+\subsection{AI assistance and authorship}
+
+ChatGPT Pro was used for mathematical research assistance, recovery and
+organization of the source record, proof reconstruction, literature
+comparison, manuscript drafting, and generation of exact checking code.
+Distinct AI workers reviewed different arguments and challenged the
+assembled manuscript. This is AI-assisted internal checking, not external
+refereeing or independent human endorsement. 
+
+\begin{thebibliography}{9}
+
+\bibitem{barria-halmos}
+J. Barr\'{\i}a and P. R. Halmos,
+\emph{Weakly transitive matrices},
+Illinois Journal of Mathematics \textbf{28}(3) (1984), 370--378.
+\href{https://doi.org/10.1215/ijm/1256046065}{doi:10.1215/ijm/1256046065}.
+The main theorem is on p.~373.
+
+\bibitem{prasad-ram}
+A. Prasad and S. Ram,
+\emph{Enumeration of anti-invariant subspaces and Touchard's formula for
+the entries of the \(q\)-Hermite Catalan matrix},
+Advances in Applied Mathematics \textbf{154} (2024), 102654.
+\href{https://doi.org/10.1016/j.aam.2023.102654}{doi:10.1016/j.aam.2023.102654}.
+\href{https://arxiv.org/abs/2304.13947}{arXiv:2304.13947}.
+
+\bibitem{ram}
+S. Ram,
+\emph{Subspace profiles over finite fields and \(q\)-Whittaker expansions
+of symmetric functions},
+Forum of Mathematics, Sigma \textbf{14} (2026), e48.
+\href{https://doi.org/10.1017/fms.2026.10193}{doi:10.1017/fms.2026.10193}.
+
+\bibitem{song-chen-sun-hu}
+Z. Song, L. Chen, Y. Sun, and M. Hu,
+\emph{Proof of a conjectured 0-R\'enyi entropy inequality with applications
+to multipartite entanglement},
+IEEE Transactions on Information Theory \textbf{69}(4) (2023), 2385--2399.
+\href{https://doi.org/10.1109/TIT.2022.3227914}{doi:10.1109/TIT.2022.3227914}.
+Author preprint, \emph{A complete picture of the four-party linear
+inequalities in terms of the 0-entropy},
+\href{https://arxiv.org/abs/2105.07679}{arXiv:2105.07679}.
+
+\bibitem{gross}
+D. Gross,
+\emph{Hudson's theorem for finite-dimensional quantum systems},
+Journal of Mathematical Physics \textbf{47} (2006), 122107.
+\href{https://doi.org/10.1063/1.2393152}{doi:10.1063/1.2393152}.
+\href{https://arxiv.org/abs/quant-ph/0602001}{arXiv:quant-ph/0602001}.
+
+\bibitem{ggi}
+D. Goldstein, R. M. Guralnick, and I. M. Isaacs,
+\emph{Inequalities for finite group permutation modules},
+Transactions of the American Mathematical Society \textbf{357}(10)
+(2005), 4017--4042.
+\href{https://doi.org/10.1090/S0002-9947-05-03927-9}{doi:10.1090/S0002-9947-05-03927-9}.
+\href{https://arxiv.org/abs/math/0310169}{arXiv:math/0310169}.
+
+\bibitem{bwz}
+M. Borello, W. Willems, and G. Zini,
+\emph{On ideals in group algebras: an uncertainty principle and the Schur
+product}, Forum Mathematicum \textbf{34}(5) (2022), 1345--1354.
+\href{https://doi.org/10.1515/forum-2022-0064}{doi:10.1515/forum-2022-0064}.
+\href{https://arxiv.org/abs/2202.12621}{arXiv:2202.12621}.
+
+\bibitem{cfl}
+B. Chen, Y. Fan, and G. Luo,
+\emph{Sharp uncertainty principle for transitive \(G\)-sets over arbitrary
+fields and finite groups}, version 3 (2025).
+\href{https://arxiv.org/abs/2211.11204v3}{arXiv:2211.11204v3}.
+
+\end{thebibliography}
+\end{document}
