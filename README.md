@@ -15,3 +15,7 @@
 **Rank obstructions for fixed local tensor spaces and bilinear phase observations.** Two rank bounds treat a product of fixed local two-dimensional spaces and a finite-field model with bilinear observations. The first permits coefficients that couple all sites. The application to capped frames states its extra assumptions explicitly. [PDF](local-tensor-rank-obstructions.pdf) · [LaTeX](local-tensor-rank-obstructions.tex) · [Finite checks](local-rank-checks.py).
 
 The [480-tensor St16 table and replay](st16-480-tensors.zip) recover the finite artifact discussed in the affine MinRank paper. The original masks regenerate a 3,932,160-byte table matching the digest recorded in §303, with seven finite rank witnesses. The growing-frame prerequisites of §454 remain conditional.
+
+## Finite rank and carry calculations
+
+[Reproduction programs and mathematical notes](rank-and-carry-checks.zip). The programs recover the two-sided affine comparison for the existing 480 tensors, a separate carrier obstruction, determinant-gcd tests, finite Pfaffian repair tests, and carry-rank checks across 288 matrices. The notes distinguish computed finite obstructions from bounds that still depend on an unrecovered enumeration. No factoring speedup follows from these tests.
