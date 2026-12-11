@@ -19,3 +19,17 @@ The [480-tensor St16 table and replay](st16-480-tensors.zip) recover the finite 
 ## Finite rank and carry calculations
 
 [Reproduction programs and mathematical notes](rank-and-carry-checks.zip). The programs recover the two-sided affine comparison for the existing 480 tensors, a separate carrier obstruction, determinant-gcd tests, finite Pfaffian repair tests, and carry-rank checks across 288 matrices. The notes distinguish computed finite obstructions from bounds that still depend on an unrecovered enumeration. No factoring speedup follows from these tests.
+
+## The complete saved St16 mask table and compatibility test
+
+[Mask table, verifier and format](st16-section319-recovered.zip) · [Compatible-pair checker, measured rank histogram and attaining witness](st16-section319-join.zip) · [The 480 input tensors](st16-480-tensors.zip).
+
+The recovered stream contains 45,016 sorted nonzero 119-bit masks. Its 765,272 bytes reproduce the SHA-256 fingerprint in the historical record: `50910254511b3f22d26065b4f713762565d361862bfc61ea1af46368aff5cbd4`. The verifier calculates each listed rank from the tensors and checks all 25 histogram bins.
+
+The compatible-pair replay found 29,153 shared quotient keys and 92,343 ordered pairs. The minimum full gap rank was **111**, attained by two pairs. The archive supplies a 480-bit coefficient lift; its physical ranks are 145 and 146. A direct rank calculation from the original tensors also reproduces the witness. The minimum is over the recovered lists. Exhaustion of all possible low-rank masks still relies on the historical enumeration, whose 67,108,863 fibres were not rerun. This updates the missing-table status in the earlier rank-and-carry notes.
+
+## A formal Plücker certificate over fields of characteristic two
+
+[Explicit 1,491-relation identity, input coordinates, verifier and derivation](st16-plucker-certificate.zip). On ten coordinate addresses the selected Plücker quadrics sum to the polynomial x₀² after substitution of the full St16 parameterization. The verification retains the formal square coefficients. Setting x₀ = 1 excludes a decomposable four-form in the specified affine coset over every extension field of characteristic two. This is an independently derived certificate for the recorded obstruction. The support of the earlier 3,773-relation certificate was not recovered.
+
+These are finite St16 calculations. They establish neither a general factoring complexity bound nor a factoring algorithm.
