@@ -1,5 +1,7 @@
 # Integer Factorization
 
+**Finite rank obstructions for St16.** The paper defines the 119-dimensional projected dictionary, explains the checksum-matched 45,016-mask table and 92,343-pair compatibility test, exhibits a lift attaining gap rank 111, and gives the formal Plücker exclusion over fields of characteristic two. [Read the PDF](st16-finite-obstructions.pdf) · [LaTeX](st16-finite-obstructions.tex).
+
 **Binary images and combined operators on the middle Johnson scheme.** The paper gives an explicit description of the images and binary ranks of shifted-binomial intersection matrices. Two counterexamples show which conclusions for one matrix fail for a sum or a pair. No faster integer-factorization algorithm follows from these matrix results. The manuscript identifies the outstanding historical comparisons.
 
 [Manuscript](middle-johnson-rank-release.pdf) · [Editable LaTeX](middle-johnson-rank-release.tex) · [Exact finite checks](middle-johnson-rank-checks.py)
